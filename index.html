@@ -674,7 +674,8 @@
       gap: 1rem;
     }
 
-    .project-photo {
+    .project-photo,
+    .card-photo {
       display: block;
       width: 100%;
       aspect-ratio: 16 / 9;
@@ -685,7 +686,8 @@
       margin-bottom: 0.85rem;
     }
 
-    .project-photo[hidden] {
+    .project-photo[hidden],
+    .card-photo[hidden] {
       display: none;
     }
 
@@ -1602,17 +1604,20 @@
       </div>
       <div class="card-grid">
         <article class="card">
+          <img class="card-photo" data-card-photo="credCertPhoto" alt="Certifications photo" hidden />
           <h3 data-edit="credCertsTitle">Certifications & Courses</h3>
           <p><strong data-edit="credCert1">Data Analyst Course — Maiyyam (Completed)</strong></p>
           <p style="margin-top:0.5rem;"><strong data-edit="credCert2">Networking Course — Great Learning (Completed)</strong></p>
           <p style="margin-top:0.5rem; font-size:0.82rem; color:var(--text-soft);" data-edit="credCertsNote">Certificate links to be connected.</p>
         </article>
         <article class="card">
+          <img class="card-photo" data-card-photo="credHackPhoto" alt="Hackathons photo" hidden />
           <h3 data-edit="credHackTitle">Hackathons & Achievements</h3>
           <p data-edit="credHackText1">Participated in one college hackathon as a Team Member.</p>
           <p style="margin-top:0.5rem; font-size:0.85rem; color:var(--text-soft);" data-edit="credHackText2">Focused on collaborative prototyping and rapid problem-solving.</p>
         </article>
         <article class="card">
+          <img class="card-photo" data-card-photo="credInterestsPhoto" alt="Technical interests photo" hidden />
           <div class="card-heading-row"><svg class="heading-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.8h6.1l-4.95 3.6 1.9 5.8L12 14.6l-4.95 3.6 1.9-5.8L4 8.8h6.1z"/></svg><h3 data-edit="credInterestsTitle">Technical Interests</h3></div>
           <div class="tag-list" id="cred-interests-tags">
             <span class="tag"><svg class="tag-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 1v4m6-4v4M9 19v4m6-4v4M1 9h4m-4 6h4m14-6h4m-4 6h4"/><circle cx="12" cy="12" r="2.5"/></svg>AI & ML</span>
@@ -2133,13 +2138,16 @@
       {
         title: 'Credentials',
         fields: [
+          { key: 'credCertPhoto', label: 'Certifications card photo (only the owner can upload)', photo: true },
           { key: 'credCertsTitle', label: 'Certifications card title' },
           { key: 'credCert1', label: 'Certification 1' },
           { key: 'credCert2', label: 'Certification 2' },
           { key: 'credCertsNote', label: 'Certifications note' },
+          { key: 'credHackPhoto', label: 'Hackathons card photo (only the owner can upload)', photo: true },
           { key: 'credHackTitle', label: 'Hackathons card title' },
           { key: 'credHackText1', label: 'Hackathon text 1' },
           { key: 'credHackText2', label: 'Hackathons note' },
+          { key: 'credInterestsPhoto', label: 'Technical interests card photo (only the owner can upload)', photo: true },
           { key: 'credInterestsTitle', label: 'Technical interests title' },
           { key: 'credInterests', label: 'Technical interests (separate with commas)' }
         ]
@@ -2309,13 +2317,14 @@
         portalPhotoPreview.textContent = avatarInitials.textContent.trim() || 'MI';
       }
 
-      // Project photos. Only photos saved from the owner media bucket are shown.
-      document.querySelectorAll('[data-project-photo]').forEach((img) => {
-        const value = c[img.dataset.projectPhoto];
+      // Project and section photos. Only photos saved from the owner media bucket are shown.
+      document.querySelectorAll('[data-project-photo], [data-card-photo]').forEach((img) => {
+        const key = img.dataset.projectPhoto || img.dataset.cardPhoto;
+        const value = c[key];
         if (isSiteMediaUrl(value)) {
-          const card = img.closest('.project-card');
-          const title = card ? card.querySelector('.project-meta h3') : null;
-          img.alt = (title ? title.textContent.trim() : 'Project') + ' photo';
+          const card = img.closest('.card');
+          const title = card ? (card.querySelector('.project-meta h3') || card.querySelector('h3')) : null;
+          img.alt = (title ? title.textContent.trim() : 'Section') + ' photo';
           img.src = value;
           img.hidden = false;
         } else {
@@ -2416,7 +2425,7 @@
         if (isSiteMediaUrl(url)) {
           const img = document.createElement('img');
           img.src = url;
-          img.alt = 'Project photo preview';
+          img.alt = 'Photo preview';
           box.appendChild(img);
         } else {
           box.textContent = 'No photo yet';
@@ -2424,7 +2433,7 @@
       });
     }
 
-    // Project photos: only the signed-in owner can upload. Storage rules also block other users.
+    // Site photos: only the signed-in owner can upload. Storage rules also block other users.
     async function uploadProjectPhoto(key, event, statusEl) {
       const input = event.target;
       const file = input.files && input.files[0];
@@ -2446,13 +2455,14 @@
       const session = sessionData && sessionData.session;
       const email = session && session.user ? session.user.email : '';
       if (!isOwnerEmail(email)) {
-        setPortalStatus(statusEl, 'Only the owner can upload a project photo.', true);
+        setPortalStatus(statusEl, 'Only the owner can upload a photo.', true);
         return;
       }
       setPortalStatus(statusEl, 'Uploading photo...', false);
       const rawExt = (file.name.split('.').pop() || '').toLowerCase().replace(/[^a-z0-9]/g, '');
       const ext = rawExt || 'jpg';
-      const path = 'projects/' + key + '-' + Date.now() + '.' + ext;
+      const folder = /^p[1-4]Photo$/.test(key) ? 'projects' : 'credentials';
+      const path = folder + '/' + key + '-' + Date.now() + '.' + ext;
       const { error: uploadError } = await sb.storage.from(SITE_MEDIA_BUCKET).upload(path, file, {
         cacheControl: '3600',
         upsert: false,
