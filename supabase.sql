@@ -45,7 +45,7 @@ create policy "owner can write site content"
 insert into public.site_content (id, data) values (1, '{}'::jsonb)
   on conflict (id) do nothing;
 
--- Public bucket for the profile photo. Only the owner can upload, change or delete files.
+-- Public bucket for the profile photo and project photos. Only the owner can upload, change or delete files.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('site-media', 'site-media', true, 5242880, array['image/jpeg','image/png','image/webp','image/gif'])
 on conflict (id) do update
