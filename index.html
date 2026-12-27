@@ -1248,7 +1248,7 @@
     <div class="header-inner">
       <a href="#top" class="brand">
         <span class="brand-dot"></span>
-        <span>MI // PORTFOLIO</span>
+        <span data-edit="brandText">MI // PORTFOLIO</span>
       </a>
       <ul class="nav-links">
         <li><a href="#profile">Profile</a></li>
@@ -1287,7 +1287,7 @@
       <!-- Zero-jump slot for center-to-right scroll docking -->
       <div class="profile-slot" id="profile-slot">
         <div class="profile-card" id="profile-card" title="Owner can change the photo in the Owner Portal">
-          <div class="profile-avatar" id="profile-avatar"><span id="avatar-initials">MI</span><img id="avatar-img" alt="Mohammed Ismaeel M profile portrait" hidden /></div>
+          <div class="profile-avatar" id="profile-avatar"><span id="avatar-initials" data-edit="avatarInitials">MI</span><img id="avatar-img" alt="Mohammed Ismaeel M profile portrait" hidden /></div>
           <div class="profile-meta">
             <strong data-edit="ownerName">MOHAMMED ISMAEEL M</strong>
             <span data-edit="metaLine">ECE (Data Science) • '30</span>
@@ -1351,19 +1351,19 @@
       </div>
       <div class="card-grid">
         <article class="card">
-          <h3>Hindustan Institute of Technology and Science</h3>
-          <p><strong>Degree:</strong> Bachelor of Technology (B.Tech)</p>
-          <p><strong>Branch:</strong> Electronics and Communication Engineering (Data Science)</p>
-          <p><strong>Current Year:</strong> First Year</p>
-          <p><strong>Expected Graduation:</strong> 2030</p>
-          <p><strong>Location:</strong> Chennai, Tamil Nadu, India</p>
+          <h3 data-edit="eduSchool">Hindustan Institute of Technology and Science</h3>
+          <p><strong>Degree:</strong> <span data-edit="eduDegree">Bachelor of Technology (B.Tech)</span></p>
+          <p><strong>Branch:</strong> <span data-edit="eduBranch">Electronics and Communication Engineering (Data Science)</span></p>
+          <p><strong>Current Year:</strong> <span data-edit="eduYear">First Year</span></p>
+          <p><strong>Expected Graduation:</strong> <span data-edit="eduGrad">2030</span></p>
+          <p><strong>Location:</strong> <span data-edit="eduLocation">Chennai, Tamil Nadu, India</span></p>
         </article>
         <article class="card">
-          <h3>Experience & Practice</h3>
-          <p>
+          <h3 data-edit="eduExpTitle">Experience & Practice</h3>
+          <p data-edit="eduExpText">
             No formal employment or internship experience reported yet. Practical development experience includes multiple completed personal software projects and a live client logistics website currently in development.
           </p>
-          <div class="tag-list">
+          <div class="tag-list" id="edu-language-tags">
             <span class="tag">English</span>
             <span class="tag">Tamil</span>
           </div>
@@ -1554,19 +1554,19 @@
       </div>
       <div class="card-grid">
         <article class="card">
-          <h3>Certifications & Courses</h3>
-          <p><strong>Data Analyst Course</strong> — Maiyyam (Completed)</p>
-          <p style="margin-top:0.5rem;"><strong>Networking Course</strong> — Great Learning (Completed)</p>
-          <p style="margin-top:0.5rem; font-size:0.82rem; color:var(--text-soft);">Certificate links to be connected.</p>
+          <h3 data-edit="credCertsTitle">Certifications & Courses</h3>
+          <p><strong data-edit="credCert1">Data Analyst Course — Maiyyam (Completed)</strong></p>
+          <p style="margin-top:0.5rem;"><strong data-edit="credCert2">Networking Course — Great Learning (Completed)</strong></p>
+          <p style="margin-top:0.5rem; font-size:0.82rem; color:var(--text-soft);" data-edit="credCertsNote">Certificate links to be connected.</p>
         </article>
         <article class="card">
-          <h3>Hackathons & Achievements</h3>
-          <p>Participated in one college hackathon as a Team Member.</p>
-          <p style="margin-top:0.5rem; font-size:0.85rem; color:var(--text-soft);">Focused on collaborative prototyping and rapid problem-solving.</p>
+          <h3 data-edit="credHackTitle">Hackathons & Achievements</h3>
+          <p data-edit="credHackText1">Participated in one college hackathon as a Team Member.</p>
+          <p style="margin-top:0.5rem; font-size:0.85rem; color:var(--text-soft);" data-edit="credHackText2">Focused on collaborative prototyping and rapid problem-solving.</p>
         </article>
         <article class="card">
-          <div class="card-heading-row"><svg class="heading-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.8h6.1l-4.95 3.6 1.9 5.8L12 14.6l-4.95 3.6 1.9-5.8L4 8.8h6.1z"/></svg><h3>Technical Interests</h3></div>
-          <div class="tag-list">
+          <div class="card-heading-row"><svg class="heading-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.8h6.1l-4.95 3.6 1.9 5.8L12 14.6l-4.95 3.6 1.9-5.8L4 8.8h6.1z"/></svg><h3 data-edit="credInterestsTitle">Technical Interests</h3></div>
+          <div class="tag-list" id="cred-interests-tags">
             <span class="tag"><svg class="tag-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 1v4m6-4v4M9 19v4m6-4v4M1 9h4m-4 6h4m14-6h4m-4 6h4"/><circle cx="12" cy="12" r="2.5"/></svg>AI & ML</span>
             <span class="tag"><svg class="tag-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Full-Stack Web</span>
             <span class="tag"><svg class="tag-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Software Engineering</span>
@@ -1996,6 +1996,8 @@
       {
         title: 'Profile',
         fields: [
+          { key: 'brandText', label: 'Brand text (top-left header)' },
+          { key: 'avatarInitials', label: 'Profile photo initials (shown when no photo is set)' },
           { key: 'ownerName', label: 'Full name (profile card and footer)' },
           { key: 'heroFirst', label: 'Hero first name' },
           { key: 'heroLast', label: 'Hero last name' },
@@ -2006,6 +2008,34 @@
           { key: 'aboutText', label: 'About Me text', multiline: true },
           { key: 'objectiveText', label: 'Career Objective text', multiline: true },
           { key: 'strengths', label: 'Personal strengths (separate with commas)' }
+        ]
+      },
+      {
+        title: 'Education',
+        fields: [
+          { key: 'eduSchool', label: 'School or college name' },
+          { key: 'eduDegree', label: 'Degree' },
+          { key: 'eduBranch', label: 'Branch' },
+          { key: 'eduYear', label: 'Current year' },
+          { key: 'eduGrad', label: 'Expected graduation' },
+          { key: 'eduLocation', label: 'Location' },
+          { key: 'eduExpTitle', label: 'Experience card title' },
+          { key: 'eduExpText', label: 'Experience text', multiline: true },
+          { key: 'eduLanguages', label: 'Languages (separate with commas)' }
+        ]
+      },
+      {
+        title: 'Credentials',
+        fields: [
+          { key: 'credCertsTitle', label: 'Certifications card title' },
+          { key: 'credCert1', label: 'Certification 1' },
+          { key: 'credCert2', label: 'Certification 2' },
+          { key: 'credCertsNote', label: 'Certifications note' },
+          { key: 'credHackTitle', label: 'Hackathons card title' },
+          { key: 'credHackText1', label: 'Hackathon text 1' },
+          { key: 'credHackText2', label: 'Hackathons note' },
+          { key: 'credInterestsTitle', label: 'Technical interests title' },
+          { key: 'credInterests', label: 'Technical interests (separate with commas)' }
         ]
       },
       {
@@ -2044,6 +2074,12 @@
         ]
       }
     ];
+
+    const TAG_LIST_IDS = {
+      strengths: 'strengths-tags',
+      eduLanguages: 'edu-language-tags',
+      credInterests: 'cred-interests-tags'
+    };
 
     let currentSiteContent = {};
 
@@ -2124,20 +2160,10 @@
         SITE_CONFIG.ownerName = c.ownerName.trim();
       }
 
-      // Personal strengths as tags.
-      if (typeof c.strengths === 'string') {
-        const list = c.strengths.split(',').map((s) => s.trim()).filter(Boolean);
-        const wrap = document.getElementById('strengths-tags');
-        if (list.length && wrap) {
-          wrap.innerHTML = '';
-          for (const item of list) {
-            const span = document.createElement('span');
-            span.className = 'tag';
-            span.textContent = item;
-            wrap.appendChild(span);
-          }
-        }
-      }
+      // Comma separated tag lists.
+      setTagList('strengths-tags', c.strengths);
+      setTagList('edu-language-tags', c.eduLanguages);
+      setTagList('cred-interests-tags', c.credInterests);
 
       // Project links show only when the owner saved a safe http(s) link.
       document.querySelectorAll('[data-edit-href^="p"]').forEach((a) => {
@@ -2165,7 +2191,21 @@
         profileAvatarImg.hidden = true;
         profileAvatarImg.removeAttribute('src');
         avatarInitials.hidden = false;
-        portalPhotoPreview.textContent = 'MI';
+        portalPhotoPreview.textContent = avatarInitials.textContent.trim() || 'MI';
+      }
+    }
+
+    function setTagList(containerId, value) {
+      if (typeof value !== 'string') return;
+      const list = value.split(',').map((s) => s.trim()).filter(Boolean);
+      const wrap = document.getElementById(containerId);
+      if (!list.length || !wrap) return;
+      wrap.innerHTML = '';
+      for (const item of list) {
+        const span = document.createElement('span');
+        span.className = 'tag';
+        span.textContent = item;
+        wrap.appendChild(span);
       }
     }
 
@@ -2203,8 +2243,8 @@
         if (key === 'linkedin') input.value = SITE_CONFIG.linkedin;
         else if (key === 'github') input.value = SITE_CONFIG.github;
         else if (key === 'whatsapp') input.value = decodeInMemory(SITE_CONFIG.waToken);
-        else if (key === 'strengths') {
-          const tags = document.querySelectorAll('#strengths-tags .tag');
+        else if (TAG_LIST_IDS[key]) {
+          const tags = document.querySelectorAll('#' + TAG_LIST_IDS[key] + ' .tag');
           input.value = Array.from(tags).map((t) => t.textContent.trim()).join(', ');
         } else {
           const el = document.querySelector('[data-edit="' + key + '"]');
