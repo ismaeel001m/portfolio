@@ -1882,50 +1882,108 @@
       window.location.href = `mailto:${SITE_CONFIG.email}?subject=${subject}&body=${body}`;
     });
 
-    // Printable A4 Resume Generator (Zero phone digits exposed)
+    // Printable A4 Resume Generator (reads the page text, so owner edits show in the resume)
     function downloadPrintableResume() {
+      const esc = (s) => String(s || '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+      const clean = (s) => String(s || '').replace(/\s+/g, ' ').trim();
+      const txt = (sel, fallback) => {
+        const el = document.querySelector(sel);
+        const v = el ? clean(el.textContent) : '';
+        return v || (fallback || '');
+      };
+      const edit = (key, fallback) => txt('[data-edit="' + key + '"]', fallback);
+      const tagNames = (sel) => Array.from(document.querySelectorAll(sel + ' .tag')).map((t) => clean(t.textContent)).filter(Boolean);
+      const listHtml = (items) => (items.length ? '<ul>' + items.map((it) => '<li>' + esc(it) + '</li>').join('') + '</ul>' : '');
+
+      const name = edit('ownerName') || clean(edit('heroFirst') + ' ' + edit('heroLast'));
+      const role = edit('roleTitle');
+      const location = edit('eduLocation');
+      const objective = edit('objectiveText');
+
+      const eduHtml = [];
+      const eduSchool = edit('eduSchool');
+      const eduLine = [edit('eduDegree'), edit('eduBranch')].filter(Boolean).join(' — ');
+      const eduMeta = [
+        edit('eduYear'),
+        edit('eduGrad') ? 'Expected Graduation: ' + edit('eduGrad') : '',
+        location
+      ].filter(Boolean).join(' • ');
+      if (eduSchool || eduLine) {
+        eduHtml.push('<p>' + (eduSchool ? '<strong>' + esc(eduSchool) + '</strong>' : '') + (eduLine ? (eduSchool ? ' — ' : '') + esc(eduLine) : '') + (eduMeta ? '<br/>' + esc(eduMeta) : '') + '</p>');
+      }
+      const languages = tagNames('#edu-language-tags');
+      if (languages.length) eduHtml.push('<p><strong>Languages:</strong> ' + esc(languages.join(', ')) + '</p>');
+      const expText = edit('eduExpText');
+      const expTitle = edit('eduExpTitle', 'Experience & Practice');
+      const expHtml = expText ? '<h2>' + esc(expTitle) + '</h2><p>' + esc(expText) + '</p>' : '';
+
+      const skillsHtml = Array.from(document.querySelectorAll('#capabilities .card')).map((card) => {
+        const h = card.querySelector('h3');
+        const items = Array.from(card.querySelectorAll('.tag')).map((t) => clean(t.textContent)).filter(Boolean);
+        return h && items.length ? '<p><strong>' + esc(clean(h.textContent)) + ':</strong> ' + esc(items.join(', ')) + '</p>' : '';
+      }).join('');
+
+      const projectsHtml = Array.from(document.querySelectorAll('#project-grid .project-card')).map((card) => {
+        const titleEl = card.querySelector('.project-meta h3');
+        const statusEl = card.querySelector('.status-badge');
+        const descEl = card.querySelector('p[data-edit$="Desc"]');
+        const title = clean(titleEl ? titleEl.textContent : '');
+        if (!title) return '';
+        const status = clean(statusEl ? statusEl.textContent : '');
+        const desc = clean(descEl ? descEl.textContent : '');
+        const tags = Array.from(card.querySelectorAll('.tag')).map((t) => clean(t.textContent)).filter(Boolean);
+        const head = '<strong>' + esc(title) + (status ? ' (' + esc(status) + ')' : '') + ':</strong>';
+        return '<li>' + head + (desc ? ' ' + esc(desc) : '') + (tags.length ? ' <em>(' + esc(tags.join(', ')) + ')</em>' : '') + '</li>';
+      }).filter(Boolean);
+      const projectsSection = projectsHtml.length ? '<h2>Featured Projects</h2><ul>' + projectsHtml.join('') + '</ul>' : '';
+
+      const certs = [edit('credCert1'), edit('credCert2')].filter(Boolean);
+      const certsNote = edit('credCertsNote');
+      const certsTitle = edit('credCertsTitle', 'Certifications & Courses');
+      const certsHtml = (certs.length || certsNote)
+        ? '<h2>' + esc(certsTitle) + '</h2>' + listHtml(certs) + (certsNote ? '<p>' + esc(certsNote) + '</p>' : '')
+        : '';
+      const hackTexts = [edit('credHackText1'), edit('credHackText2')].filter(Boolean);
+      const hackTitle = edit('credHackTitle', 'Hackathons & Achievements');
+      const hackHtml = hackTexts.length ? '<h2>' + esc(hackTitle) + '</h2>' + listHtml(hackTexts) : '';
+      const interests = tagNames('#cred-interests-tags');
+      const interestsTitle = edit('credInterestsTitle', 'Technical Interests');
+      const interestsHtml = interests.length ? '<h2>' + esc(interestsTitle) + '</h2><p>' + esc(interests.join(', ')) + '</p>' : '';
+
+      const metaParts = [];
+      if (location) metaParts.push('Location: ' + location);
+      if (SITE_CONFIG.email) metaParts.push('Email: ' + SITE_CONFIG.email);
+      if (SITE_CONFIG.linkedin) metaParts.push('LinkedIn: ' + SITE_CONFIG.linkedin);
+      if (SITE_CONFIG.github) metaParts.push('GitHub: ' + SITE_CONFIG.github);
+
       const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Resume - Mohammed Ismaeel M</title>
+  <title>Resume - ${esc(name)}</title>
   <style>
     body { font-family: Inter, Arial, sans-serif; color: #2C221A; max-width: 800px; margin: 24px auto; padding: 0 24px; line-height: 1.5; }
     h1 { font-family: Orbitron, Arial, sans-serif; letter-spacing: 0.08em; color: #059669; margin-bottom: 4px; }
     h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.12em; color: #059669; border-bottom: 1.5px solid #10b981; padding-bottom: 4px; margin-top: 20px; }
     .meta { font-size: 12px; color: #6E5F52; margin-bottom: 14px; }
     ul { margin: 6px 0 0 18px; padding: 0; font-size: 13px; }
+    li { margin-bottom: 5px; }
     p { font-size: 13px; margin: 4px 0; }
     @media print { button { display: none; } }
   </style>
 </head>
 <body>
   <button onclick="window.print()" style="margin-bottom:14px; padding:6px 14px; background:#059669; color:#fff; border:none; border-radius:6px; cursor:pointer;">Print / Save as PDF</button>
-  <h1>MOHAMMED ISMAEEL M</h1>
-  <div class="meta">Aspiring Software Engineer | Full-Stack Developer &bull; Chennai, Tamil Nadu, India<br/>
-  Email: ${SITE_CONFIG.email} &bull; LinkedIn: ${SITE_CONFIG.linkedin} &bull; GitHub: ${SITE_CONFIG.github}</div>
-  <h2>Career Objective</h2>
-  <p>To grow as a technology enthusiast and software professional by continuously exploring emerging technologies, developing innovative solutions, strengthening technical expertise, and contributing to meaningful real-world projects.</p>
-  <h2>Education</h2>
-  <p><strong>Hindustan Institute of Technology and Science</strong> — B.Tech Electronics & Communication Engineering (Data Science)<br/>First Year &bull; Expected Graduation: 2030 &bull; Chennai, Tamil Nadu, India</p>
-  <h2>Technical Skills</h2>
-  <p><strong>Languages & Web:</strong> Python, C++, JavaScript, HTML, CSS, React, Three.js</p>
-  <p><strong>Database & Backend:</strong> SQL, MongoDB, Supabase, Firebase</p>
-  <p><strong>AI & Data:</strong> Artificial Intelligence, Machine Learning, Data Analytics, Power BI</p>
-  <p><strong>Tools:</strong> VS Code, Git/GitHub, Vercel, Render, Lovable, Figma, AWS, Cloudflare, AutoCAD, Resend, Stripe, Docker (Learning)</p>
-  <h2>Featured Projects</h2>
-  <ul>
-    <li><strong>WHATIF AI (Completed):</strong> Interactive scientific experimentation platform with virtual simulations, AI explanations, and visualizations (React, JS, HTML, CSS).</li>
-    <li><strong>Unwanted Nexus (Completed):</strong> Personal portfolio platform featuring project uploads, media, filtering, and documentation (React, JS, MongoDB).</li>
-    <li><strong>Almahina Goods Carrier (In Dev, Client):</strong> Logistics website with service booking, WhatsApp integration, admin dashboard, and Google Auth (Supabase, Resend, Vercel).</li>
-    <li><strong>Star Communication (Completed, Sole Dev):</strong> Offline peer-to-peer encrypted messaging application for nearby devices (Python, JS, Node.js).</li>
-  </ul>
-  <h2>Certifications & Achievements</h2>
-  <ul>
-    <li>Data Analyst Course — Maiyyam (Completed)</li>
-    <li>Networking Course — Great Learning (Completed)</li>
-    <li>College Hackathon Participant — Team Member</li>
-  </ul>
+  <h1>${esc(name)}</h1>
+  <div class="meta">${esc(role)}${metaParts.length ? '<br/>' + esc(metaParts.join(' • ')) : ''}</div>
+  ${objective ? '<h2>Career Objective</h2><p>' + esc(objective) + '</p>' : ''}
+  ${eduHtml.length ? '<h2>Education</h2>' + eduHtml.join('') : ''}
+  ${expHtml}
+  ${skillsHtml ? '<h2>Technical Skills</h2>' + skillsHtml : ''}
+  ${projectsSection}
+  ${certsHtml}
+  ${hackHtml}
+  ${interestsHtml}
 </body>
 </html>`;
       const win = window.open('', '_blank');
@@ -2703,7 +2761,7 @@
         const accentColor = getCssVar('--accent');
         const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
 
-        // Reactive emerald aura tracking pointer + scroll energy boost
+        // Reactive emerald aura tracking pointer + scroll eduHtml boost
         if (rawPointer.active) {
           const glowRadius = 280 + scrollEnergy * 110;
           const glow = ctx.createRadialGradient(
