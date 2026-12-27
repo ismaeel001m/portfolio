@@ -17,3 +17,66 @@ create policy "owner can read submissions"
   for select
   to authenticated
   using (lower(auth.jwt() ->> 'email') = 'ismaeel032007@gmail.com');
+
+-- Editable portfolio content (one row, id = 1). Public can read. Only the owner can write.
+create table if not exists public.site_content (
+  id int primary key,
+  data jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.site_content enable row level security;
+
+drop policy if exists "public can read site content" on public.site_content;
+create policy "public can read site content"
+  on public.site_content
+  for select
+  to anon, authenticated
+  using (true);
+
+drop policy if exists "owner can write site content" on public.site_content;
+create policy "owner can write site content"
+  on public.site_content
+  for all
+  to authenticated
+  using (lower(auth.jwt() ->> 'email') = 'ismaeel032007@gmail.com')
+  with check (lower(auth.jwt() ->> 'email') = 'ismaeel032007@gmail.com');
+
+insert into public.site_content (id, data) values (1, '{}'::jsonb)
+  on conflict (id) do nothing;
+
+-- Public bucket for the profile photo. Only the owner can upload, change or delete files.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('site-media', 'site-media', true, 5242880, array['image/jpeg','image/png','image/webp','image/gif'])
+on conflict (id) do update
+  set public = true,
+      file_size_limit = 5242880,
+      allowed_mime_types = array['image/jpeg','image/png','image/webp','image/gif'];
+
+drop policy if exists "public can read site media" on storage.objects;
+create policy "public can read site media"
+  on storage.objects
+  for select
+  to public
+  using (bucket_id = 'site-media');
+
+drop policy if exists "owner can upload site media" on storage.objects;
+create policy "owner can upload site media"
+  on storage.objects
+  for insert
+  to authenticated
+  with check (bucket_id = 'site-media' and lower(auth.jwt() ->> 'email') = 'ismaeel032007@gmail.com');
+
+drop policy if exists "owner can update site media" on storage.objects;
+create policy "owner can update site media"
+  on storage.objects
+  for update
+  to authenticated
+  using (bucket_id = 'site-media' and lower(auth.jwt() ->> 'email') = 'ismaeel032007@gmail.com');
+
+drop policy if exists "owner can delete site media" on storage.objects;
+create policy "owner can delete site media"
+  on storage.objects
+  for delete
+  to authenticated
+  using (bucket_id = 'site-media' and lower(auth.jwt() ->> 'email') = 'ismaeel032007@gmail.com');

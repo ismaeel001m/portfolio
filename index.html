@@ -890,6 +890,139 @@
       margin-bottom: 0.85rem;
     }
 
+    .portal-tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .portal-tab {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .portal-tab.active {
+      background: var(--accent-deep);
+      color: #fff;
+      border-color: var(--accent-strong);
+    }
+
+    #portal-panel-inbox,
+    #portal-panel-edit {
+      display: none;
+    }
+
+    #portal-panel-inbox.active,
+    #portal-panel-edit.active {
+      display: block;
+    }
+
+    .portal-edit-form {
+      max-height: 320px;
+      overflow-y: auto;
+      padding-right: 0.35rem;
+      margin-bottom: 1rem;
+      display: grid;
+      gap: 0.85rem;
+    }
+
+    .portal-field {
+      display: grid;
+      gap: 0.3rem;
+    }
+
+    .portal-field label {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .portal-field input,
+    .portal-field textarea {
+      width: 100%;
+      padding: 0.55rem 0.7rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+    }
+
+    .portal-field textarea {
+      min-height: 84px;
+      resize: vertical;
+    }
+
+    .portal-group-title {
+      font-family: var(--font-display);
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      color: var(--accent-strong);
+      margin-top: 0.35rem;
+      text-transform: uppercase;
+    }
+
+    .portal-photo-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .portal-photo-preview {
+      width: 76px;
+      height: 76px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #2C221A, #059669);
+      color: #F2E8D5;
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      flex: none;
+    }
+
+    .portal-photo-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .portal-photo-row input[type="file"] {
+      max-width: 100%;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .profile-avatar img[hidden],
+    .profile-avatar span[hidden],
+    .project-link[hidden] {
+      display: none;
+    }
+
+    .project-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.9rem;
+    }
+
     /* Footer */
     footer {
       position: relative;
@@ -1148,25 +1281,23 @@
     <section class="hero" style="border-top: none;">
       <div class="status-pill">
         <span class="status-dot"></span>
-        <span>Chennai, Tamil Nadu, India • Open to Opportunities</span>
+        <span data-edit="statusPill">Chennai, Tamil Nadu, India • Open to Opportunities</span>
       </div>
 
       <!-- Zero-jump slot for center-to-right scroll docking -->
       <div class="profile-slot" id="profile-slot">
-        <div class="profile-card" id="profile-card" title="Click to upload a profile photo (local preview, max 5MB)">
-          <div class="profile-avatar" id="profile-avatar">MI</div>
+        <div class="profile-card" id="profile-card" title="Owner can change the photo in the Owner Portal">
+          <div class="profile-avatar" id="profile-avatar"><span id="avatar-initials">MI</span><img id="avatar-img" alt="Mohammed Ismaeel M profile portrait" hidden /></div>
           <div class="profile-meta">
-            <strong>MOHAMMED ISMAEEL M</strong>
-            <span>ECE (Data Science) • '30</span>
+            <strong data-edit="ownerName">MOHAMMED ISMAEEL M</strong>
+            <span data-edit="metaLine">ECE (Data Science) • '30</span>
           </div>
-          <span class="upload-hint">Click to add photo</span>
-          <input type="file" id="avatar-input" accept="image/*" hidden />
         </div>
       </div>
 
-      <h1>MOHAMMED <span class="accent-text">ISMAEEL M</span></h1>
-      <p class="hero-subtitle">Aspiring Software Engineer &nbsp;|&nbsp; Full-Stack Developer</p>
-      <p class="hero-lead">
+      <h1><span data-edit="heroFirst">MOHAMMED</span> <span class="accent-text" data-edit="heroLast">ISMAEEL M</span></h1>
+      <p class="hero-subtitle" data-edit="roleTitle">Aspiring Software Engineer &nbsp;|&nbsp; Full-Stack Developer</p>
+      <p class="hero-lead" data-edit="heroLead">
         First-year B.Tech student specializing in Electronics and Communication Engineering (Data Science) at Hindustan Institute of Technology and Science. Passionate about full-stack engineering, AI, data science, IoT, and turning ambitious ideas into real-world applications.
       </p>
       <div class="btn-row">
@@ -1185,19 +1316,19 @@
       <div class="card-grid">
         <article class="card">
           <h3>About Me</h3>
-          <p>
+          <p data-edit="aboutText">
             I am a technology enthusiast and first-year B.Tech student specializing in Electronics and Communication Engineering (Data Science) at Hindustan Institute of Technology and Science. I enjoy exploring new technologies, solving problems, and transforming ideas into practical applications through self-learning and hands-on projects.
           </p>
         </article>
         <article class="card">
           <h3>Career Objective</h3>
-          <p>
+          <p data-edit="objectiveText">
             To grow as a technology enthusiast and software professional by continuously exploring emerging technologies, developing innovative solutions, strengthening technical expertise, and contributing to meaningful real-world projects.
           </p>
         </article>
         <article class="card">
           <h3>Personal Strengths</h3>
-          <div class="tag-list">
+          <div class="tag-list" id="strengths-tags">
             <span class="tag">Problem-solving</span>
             <span class="tag">Quick learning</span>
             <span class="tag">Creativity & innovation</span>
@@ -1312,16 +1443,20 @@
         <article class="card project-card" data-status="completed">
           <div>
             <div class="project-meta">
-              <h3>WHATIF AI</h3>
-              <span class="status-badge">Completed</span>
+              <h3 data-edit="p1Title">WHATIF AI</h3>
+              <span class="status-badge" data-edit="p1Status">Completed</span>
             </div>
             <p><em>Change the Variables. Challenge Reality. Discover Science.</em></p>
-            <p style="margin-top:0.5rem;">Interactive scientific experimentation platform helping students explore hypothetical questions and understand principles through virtual simulations.</p>
+            <p style="margin-top:0.5rem;" data-edit="p1Desc">Interactive scientific experimentation platform helping students explore hypothetical questions and understand principles through virtual simulations.</p>
             <ul class="project-features">
               <li>Interactive simulations & variable manipulation</li>
               <li>AI-powered explanations & real-time visual changes</li>
               <li>Educational quizzes & data visualization graphs</li>
             </ul>
+            <div class="project-links">
+              <a class="btn project-link" data-edit-href="p1Live" target="_blank" rel="noopener noreferrer" hidden>Live Demo</a>
+              <a class="btn project-link" data-edit-href="p1Repo" target="_blank" rel="noopener noreferrer" hidden>Source Code</a>
+            </div>
           </div>
           <div class="tag-list">
             <span class="tag">React</span>
@@ -1334,15 +1469,19 @@
         <article class="card project-card" data-status="completed">
           <div>
             <div class="project-meta">
-              <h3>Unwanted Nexus</h3>
-              <span class="status-badge">Completed</span>
+              <h3 data-edit="p2Title">Unwanted Nexus</h3>
+              <span class="status-badge" data-edit="p2Status">Completed</span>
             </div>
-            <p>Personal portfolio platform designed to showcase projects, achievements, and the developer's learning journey in an organized structure.</p>
+            <p data-edit="p2Desc">Personal portfolio platform designed to showcase projects, achievements, and the developer's learning journey in an organized structure.</p>
             <ul class="project-features">
               <li>Project uploads, media, and difficulty docs</li>
               <li>Downloadable details & category filtering</li>
               <li>Contact form with GitHub & LinkedIn links</li>
             </ul>
+            <div class="project-links">
+              <a class="btn project-link" data-edit-href="p2Live" target="_blank" rel="noopener noreferrer" hidden>Live Demo</a>
+              <a class="btn project-link" data-edit-href="p2Repo" target="_blank" rel="noopener noreferrer" hidden>Source Code</a>
+            </div>
           </div>
           <div class="tag-list">
             <span class="tag">React</span>
@@ -1356,16 +1495,20 @@
         <article class="card project-card" data-status="in-dev">
           <div>
             <div class="project-meta">
-              <h3>Almahina Goods Carrier</h3>
-              <span class="status-badge">In Dev • Client</span>
+              <h3 data-edit="p3Title">Almahina Goods Carrier</h3>
+              <span class="status-badge" data-edit="p3Status">In Dev • Client</span>
             </div>
             <p><strong>Role:</strong> Full-Stack Developer</p>
-            <p style="margin-top:0.4rem;">Business website for a goods transportation and logistics company presenting services, enquiries, booking, and admin management.</p>
+            <p style="margin-top:0.4rem;" data-edit="p3Desc">Business website for a goods transportation and logistics company presenting services, enquiries, booking, and admin management.</p>
             <ul class="project-features">
               <li>Service booking, enquiry form & WhatsApp integration</li>
               <li>Testimonials, responsive design & admin dashboard</li>
               <li>Email notifications via Resend & Google Auth</li>
             </ul>
+            <div class="project-links">
+              <a class="btn project-link" data-edit-href="p3Live" target="_blank" rel="noopener noreferrer" hidden>Live Demo</a>
+              <a class="btn project-link" data-edit-href="p3Repo" target="_blank" rel="noopener noreferrer" hidden>Source Code</a>
+            </div>
           </div>
           <div class="tag-list">
             <span class="tag">HTML</span>
@@ -1380,15 +1523,19 @@
         <article class="card project-card" data-status="completed">
           <div>
             <div class="project-meta">
-              <h3>Star Communication</h3>
-              <span class="status-badge">Completed • Sole Dev</span>
+              <h3 data-edit="p4Title">Star Communication</h3>
+              <span class="status-badge" data-edit="p4Status">Completed • Sole Dev</span>
             </div>
-            <p>Peer-to-peer messaging application supporting communication between nearby devices without depending on an internet connection.</p>
+            <p data-edit="p4Desc">Peer-to-peer messaging application supporting communication between nearby devices without depending on an internet connection.</p>
             <ul class="project-features">
               <li>Offline peer-to-peer local messaging</li>
               <li>Real-time delivery & message history</li>
               <li>Built-in encryption feature</li>
             </ul>
+            <div class="project-links">
+              <a class="btn project-link" data-edit-href="p4Live" target="_blank" rel="noopener noreferrer" hidden>Live Demo</a>
+              <a class="btn project-link" data-edit-href="p4Repo" target="_blank" rel="noopener noreferrer" hidden>Source Code</a>
+            </div>
           </div>
           <div class="tag-list">
             <span class="tag">Python</span>
@@ -1444,12 +1591,12 @@
       <div class="contact-grid">
         <div class="card">
           <h3>Direct Channels</h3>
-          <p>I am interested in technology, software development, learning opportunities, and innovative projects.</p>
+          <p data-edit="contactIntro">I am interested in technology, software development, learning opportunities, and innovative projects.</p>
           <div style="display:grid; gap:0.75rem; margin-top:1.25rem;">
-            <a href="mailto:Ismaeel032007@gmail.com" class="btn" style="justify-content:center;">Email: Ismaeel032007@gmail.com</a>
+            <a href="mailto:Ismaeel032007@gmail.com" class="btn" style="justify-content:center;" data-edit-mailto>Email: <span data-edit="email">Ismaeel032007@gmail.com</span></a>
             <button id="wa-direct-btn" class="btn btn-primary" type="button" style="justify-content:center;">Chat on WhatsApp</button>
-            <a href="https://www.linkedin.com/in/mohammed-ismaeel-m" target="_blank" rel="noopener noreferrer" class="btn" style="justify-content:center;">LinkedIn Profile</a>
-            <a href="https://github.com/ismaeel001m" target="_blank" rel="noopener noreferrer" class="btn" style="justify-content:center;">GitHub Profile</a>
+            <a href="https://www.linkedin.com/in/mohammed-ismaeel-m" target="_blank" rel="noopener noreferrer" class="btn" style="justify-content:center;" data-edit-href="linkedin">LinkedIn Profile</a>
+            <a href="https://github.com/ismaeel001m" target="_blank" rel="noopener noreferrer" class="btn" style="justify-content:center;" data-edit-href="github">GitHub Profile</a>
             <button id="download-resume-contact" class="btn" type="button" style="justify-content:center;">Download Printable Resume</button>
           </div>
         </div>
@@ -1485,12 +1632,12 @@
 
   <footer>
     <div class="footer-links">
-      <a href="mailto:Ismaeel032007@gmail.com">Email</a>
+      <a href="mailto:Ismaeel032007@gmail.com" data-edit-mailto>Email</a>
       <button id="wa-footer-btn" type="button">WhatsApp</button>
-      <a href="https://www.linkedin.com/in/mohammed-ismaeel-m" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-      <a href="https://github.com/ismaeel001m" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="https://www.linkedin.com/in/mohammed-ismaeel-m" target="_blank" rel="noopener noreferrer" data-edit-href="linkedin">LinkedIn</a>
+      <a href="https://github.com/ismaeel001m" target="_blank" rel="noopener noreferrer" data-edit-href="github">GitHub</a>
     </div>
-    <p>&copy; <span id="year"></span> MOHAMMED ISMAEEL M &bull; Chennai, Tamil Nadu, India &bull; Press Shift + A for Owner Portal</p>
+    <p>&copy; <span id="year"></span> <span data-edit="ownerName">MOHAMMED ISMAEEL M</span> &bull; Chennai, Tamil Nadu, India &bull; Press Shift + A for Owner Portal</p>
   </footer>
 
   <!-- Hidden Owner Admin Portal Modal (Shift + A or #owner-portal) -->
@@ -1500,7 +1647,7 @@
 
       <div id="portal-auth-view">
         <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:1.25rem;">
-          Sign in with the owner Google account to read contact messages.
+          Sign in with the owner Google account to read contact messages and edit the site.
         </p>
         <p class="portal-status" id="portal-status" role="status" aria-live="polite"></p>
         <div class="btn-row" style="justify-content:flex-end;">
@@ -1518,8 +1665,29 @@
             <button id="portal-close-btn" class="btn" type="button">Close</button>
           </div>
         </div>
-        <p class="portal-status" id="portal-inbox-status" role="status" aria-live="polite"></p>
-        <div class="portal-inbox" id="portal-inbox"></div>
+        <div class="portal-tabs" role="tablist">
+          <button class="portal-tab active" id="portal-tab-inbox" type="button">Messages</button>
+          <button class="portal-tab" id="portal-tab-edit" type="button">Edit Site</button>
+        </div>
+        <div id="portal-panel-inbox" class="active">
+          <p class="portal-status" id="portal-inbox-status" role="status" aria-live="polite"></p>
+          <div class="portal-inbox" id="portal-inbox"></div>
+        </div>
+        <div id="portal-panel-edit">
+          <p class="portal-status" id="portal-edit-status" role="status" aria-live="polite"></p>
+          <div class="portal-photo-row">
+            <div class="portal-photo-preview" id="portal-photo-preview">MI</div>
+            <div>
+              <label for="portal-photo-input" style="display:block; font-family:var(--font-mono); font-size:0.68rem; color:var(--text-muted); margin-bottom:0.35rem;">Profile photo (only the owner can upload)</label>
+              <input type="file" id="portal-photo-input" accept="image/jpeg,image/png,image/webp,image/gif" />
+              <p class="portal-status" id="portal-photo-status" role="status" aria-live="polite" style="margin:0.4rem 0 0;"></p>
+            </div>
+          </div>
+          <div id="portal-edit-form" class="portal-edit-form"></div>
+          <div class="btn-row" style="justify-content:flex-end;">
+            <button id="portal-save-btn" class="btn btn-primary" type="button">Save changes</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -1618,25 +1786,8 @@
     window.addEventListener('resize', handleScroll);
     handleScroll();
 
-    // Profile Card 3D Hover Tilt & Local Photo Upload (< 5 MB)
-    const avatarInput = document.getElementById('avatar-input');
+    // Profile Card 3D Hover Tilt (the photo can only be changed in the Owner Portal)
     const profileAvatar = document.getElementById('profile-avatar');
-    profileCard.addEventListener('click', () => avatarInput.click());
-
-    avatarInput.addEventListener('change', (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      if (file.size > 5 * 1024 * 1024) {
-        showToast('Please choose an image smaller than 5 MB.');
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = () => {
-        profileAvatar.innerHTML = `<img src="${reader.result}" alt="Mohammed Ismaeel M profile portrait" />`;
-        showToast('Profile photo updated locally.');
-      };
-      reader.readAsDataURL(file);
-    });
 
     profileCard.addEventListener('mousemove', (e) => {
       const rect = profileCard.getBoundingClientRect();
@@ -1810,11 +1961,12 @@
     ownerModal.addEventListener('click', (e) => {
       if (e.target === ownerModal) closeOwnerModal();
     });
-    // ---- Owner Portal: Supabase Auth (Google) + inbox ----
+    // ---- Owner Portal: Supabase Auth (Google), inbox and site editor ----
     const OWNER_EMAIL = 'Ismaeel032007@gmail.com';
     const SUPABASE_URL = 'https://qqklwxlafxbnxsoebkbi.supabase.co';
     // Publishable key. It is safe in the browser; row-level security protects the data.
     const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_pVwqP_ur7Z2Cw1f42gk49g_VDcMeKlL';
+    const SITE_MEDIA_BUCKET = 'site-media';
 
     const sb = window.supabase
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
@@ -1826,6 +1978,74 @@
     const portalInboxStatus = document.getElementById('portal-inbox-status');
     const portalInbox = document.getElementById('portal-inbox');
     const portalUser = document.getElementById('portal-user');
+    const portalTabInbox = document.getElementById('portal-tab-inbox');
+    const portalTabEdit = document.getElementById('portal-tab-edit');
+    const portalPanelInbox = document.getElementById('portal-panel-inbox');
+    const portalPanelEdit = document.getElementById('portal-panel-edit');
+    const portalEditForm = document.getElementById('portal-edit-form');
+    const portalEditStatus = document.getElementById('portal-edit-status');
+    const portalPhotoInput = document.getElementById('portal-photo-input');
+    const portalPhotoPreview = document.getElementById('portal-photo-preview');
+    const portalPhotoStatus = document.getElementById('portal-photo-status');
+    const portalSaveBtn = document.getElementById('portal-save-btn');
+    const profileAvatarImg = document.getElementById('avatar-img');
+    const avatarInitials = document.getElementById('avatar-initials');
+
+    // Each editable part of the page. The label here is shown in the Owner Portal.
+    const EDIT_GROUPS = [
+      {
+        title: 'Profile',
+        fields: [
+          { key: 'ownerName', label: 'Full name (profile card and footer)' },
+          { key: 'heroFirst', label: 'Hero first name' },
+          { key: 'heroLast', label: 'Hero last name' },
+          { key: 'roleTitle', label: 'Role title (hero subtitle)' },
+          { key: 'statusPill', label: 'Status line (top of hero)' },
+          { key: 'metaLine', label: 'Profile card line' },
+          { key: 'heroLead', label: 'Hero intro paragraph', multiline: true },
+          { key: 'aboutText', label: 'About Me text', multiline: true },
+          { key: 'objectiveText', label: 'Career Objective text', multiline: true },
+          { key: 'strengths', label: 'Personal strengths (separate with commas)' }
+        ]
+      },
+      {
+        title: 'Contact info',
+        fields: [
+          { key: 'email', label: 'Email address' },
+          { key: 'whatsapp', label: 'WhatsApp number (digits with country code, no + or spaces)' },
+          { key: 'linkedin', label: 'LinkedIn link' },
+          { key: 'github', label: 'GitHub link' },
+          { key: 'contactIntro', label: 'Contact intro text', multiline: true }
+        ]
+      },
+      {
+        title: 'Projects',
+        fields: [
+          { key: 'p1Title', label: 'Project 1 title (WHATIF AI)' },
+          { key: 'p1Status', label: 'Project 1 status label' },
+          { key: 'p1Desc', label: 'Project 1 description', multiline: true },
+          { key: 'p1Live', label: 'Project 1 live link' },
+          { key: 'p1Repo', label: 'Project 1 source code link' },
+          { key: 'p2Title', label: 'Project 2 title (Unwanted Nexus)' },
+          { key: 'p2Status', label: 'Project 2 status label' },
+          { key: 'p2Desc', label: 'Project 2 description', multiline: true },
+          { key: 'p2Live', label: 'Project 2 live link' },
+          { key: 'p2Repo', label: 'Project 2 source code link' },
+          { key: 'p3Title', label: 'Project 3 title (Almahina Goods Carrier)' },
+          { key: 'p3Status', label: 'Project 3 status label' },
+          { key: 'p3Desc', label: 'Project 3 description', multiline: true },
+          { key: 'p3Live', label: 'Project 3 live link' },
+          { key: 'p3Repo', label: 'Project 3 source code link' },
+          { key: 'p4Title', label: 'Project 4 title (Star Communication)' },
+          { key: 'p4Status', label: 'Project 4 status label' },
+          { key: 'p4Desc', label: 'Project 4 description', multiline: true },
+          { key: 'p4Live', label: 'Project 4 live link' },
+          { key: 'p4Repo', label: 'Project 4 source code link' }
+        ]
+      }
+    ];
+
+    let currentSiteContent = {};
 
     function isOwnerEmail(email) {
       return typeof email === 'string' && email.toLowerCase() === OWNER_EMAIL.toLowerCase();
@@ -1834,6 +2054,14 @@
     function setPortalStatus(el, text, isError) {
       el.textContent = text || '';
       el.style.color = isError ? 'var(--accent-strong)' : 'var(--text-muted)';
+    }
+
+    function selectPortalTab(which) {
+      const isEdit = which === 'edit';
+      portalTabInbox.classList.toggle('active', !isEdit);
+      portalTabEdit.classList.toggle('active', isEdit);
+      portalPanelInbox.classList.toggle('active', !isEdit);
+      portalPanelEdit.classList.toggle('active', isEdit);
     }
 
     function showPortalAuthView() {
@@ -1846,6 +2074,191 @@
       portalAuthView.style.display = 'none';
       portalInboxView.classList.add('active');
       portalUser.textContent = email;
+      selectPortalTab('inbox');
+    }
+
+    function isSafeHttpUrl(value) {
+      try {
+        const u = new URL(value);
+        return u.protocol === 'http:' || u.protocol === 'https:';
+      } catch {
+        return false;
+      }
+    }
+
+    // Put the saved content on the page. Empty keys keep the value written in the HTML.
+    function applySiteContent(data) {
+      currentSiteContent = data && typeof data === 'object' ? data : {};
+      const c = currentSiteContent;
+
+      document.querySelectorAll('[data-edit]').forEach((el) => {
+        const value = c[el.dataset.edit];
+        if (typeof value === 'string' && value.trim() !== '') {
+          el.textContent = value.trim();
+        }
+      });
+
+      if (typeof c.email === 'string' && c.email.trim() !== '') {
+        SITE_CONFIG.email = c.email.trim();
+      }
+      document.querySelectorAll('[data-edit-mailto]').forEach((a) => {
+        a.href = 'mailto:' + SITE_CONFIG.email;
+      });
+
+      if (typeof c.linkedin === 'string' && c.linkedin.trim() !== '') {
+        SITE_CONFIG.linkedin = c.linkedin.trim();
+      }
+      if (typeof c.github === 'string' && c.github.trim() !== '') {
+        SITE_CONFIG.github = c.github.trim();
+      }
+      document.querySelectorAll('[data-edit-href="linkedin"]').forEach((a) => { a.href = SITE_CONFIG.linkedin; });
+      document.querySelectorAll('[data-edit-href="github"]').forEach((a) => { a.href = SITE_CONFIG.github; });
+
+      // WhatsApp number is kept as a base64 token, like the original page.
+      if (typeof c.whatsapp === 'string') {
+        const digits = c.whatsapp.replace(/[^0-9]/g, '');
+        if (digits) SITE_CONFIG.waToken = btoa(digits);
+      }
+
+      if (typeof c.ownerName === 'string' && c.ownerName.trim() !== '') {
+        SITE_CONFIG.ownerName = c.ownerName.trim();
+      }
+
+      // Personal strengths as tags.
+      if (typeof c.strengths === 'string') {
+        const list = c.strengths.split(',').map((s) => s.trim()).filter(Boolean);
+        const wrap = document.getElementById('strengths-tags');
+        if (list.length && wrap) {
+          wrap.innerHTML = '';
+          for (const item of list) {
+            const span = document.createElement('span');
+            span.className = 'tag';
+            span.textContent = item;
+            wrap.appendChild(span);
+          }
+        }
+      }
+
+      // Project links show only when the owner saved a safe http(s) link.
+      document.querySelectorAll('[data-edit-href^="p"]').forEach((a) => {
+        const value = c[a.dataset.editHref];
+        if (typeof value === 'string' && isSafeHttpUrl(value.trim())) {
+          a.href = value.trim();
+          a.hidden = false;
+        } else {
+          a.hidden = true;
+          a.removeAttribute('href');
+        }
+      });
+
+      // Profile photo
+      portalPhotoPreview.innerHTML = '';
+      if (typeof c.avatarUrl === 'string' && c.avatarUrl !== '') {
+        profileAvatarImg.src = c.avatarUrl;
+        profileAvatarImg.hidden = false;
+        avatarInitials.hidden = true;
+        const preview = document.createElement('img');
+        preview.src = c.avatarUrl;
+        preview.alt = 'Profile photo preview';
+        portalPhotoPreview.appendChild(preview);
+      } else {
+        profileAvatarImg.hidden = true;
+        profileAvatarImg.removeAttribute('src');
+        avatarInitials.hidden = false;
+        portalPhotoPreview.textContent = 'MI';
+      }
+    }
+
+    function buildPortalForm() {
+      portalEditForm.innerHTML = '';
+      for (const group of EDIT_GROUPS) {
+        const title = document.createElement('div');
+        title.className = 'portal-group-title';
+        title.textContent = group.title;
+        portalEditForm.appendChild(title);
+        for (const field of group.fields) {
+          const wrap = document.createElement('div');
+          wrap.className = 'portal-field';
+          const label = document.createElement('label');
+          label.htmlFor = 'edit-' + field.key;
+          label.textContent = field.label;
+          const input = document.createElement(field.multiline ? 'textarea' : 'input');
+          if (!field.multiline) input.type = field.key === 'email' ? 'email' : 'text';
+          input.id = 'edit-' + field.key;
+          input.dataset.editKey = field.key;
+          wrap.appendChild(label);
+          wrap.appendChild(input);
+          portalEditForm.appendChild(wrap);
+        }
+      }
+    }
+
+    function fillPortalForm(content) {
+      portalEditForm.querySelectorAll('[data-edit-key]').forEach((input) => {
+        const key = input.dataset.editKey;
+        if (typeof content[key] === 'string' && content[key] !== '') {
+          input.value = content[key];
+          return;
+        }
+        if (key === 'linkedin') input.value = SITE_CONFIG.linkedin;
+        else if (key === 'github') input.value = SITE_CONFIG.github;
+        else if (key === 'whatsapp') input.value = decodeInMemory(SITE_CONFIG.waToken);
+        else if (key === 'strengths') {
+          const tags = document.querySelectorAll('#strengths-tags .tag');
+          input.value = Array.from(tags).map((t) => t.textContent.trim()).join(', ');
+        } else {
+          const el = document.querySelector('[data-edit="' + key + '"]');
+          input.value = el ? el.textContent.trim() : '';
+        }
+      });
+    }
+
+    function collectPortalForm() {
+      const data = Object.assign({}, currentSiteContent);
+      portalEditForm.querySelectorAll('[data-edit-key]').forEach((input) => {
+        const key = input.dataset.editKey;
+        const value = input.value.trim();
+        const isProjectLink = /^p[1-4](Live|Repo)$/.test(key);
+        if (value === '' && !isProjectLink) return;
+        data[key] = value;
+      });
+      return data;
+    }
+
+    async function loadSiteContent() {
+      if (!sb) return;
+      const { data, error } = await sb.from('site_content').select('data').eq('id', 1).maybeSingle();
+      if (error) {
+        setPortalStatus(portalEditStatus, 'Could not load site details: ' + error.message, true);
+        return;
+      }
+      applySiteContent(data ? data.data : {});
+      fillPortalForm(currentSiteContent);
+    }
+
+    async function saveSiteContent(dataOverride, statusEl) {
+      const data = dataOverride || collectPortalForm();
+      const target = statusEl || portalEditStatus;
+      setPortalStatus(target, 'Saving...', false);
+      const { error } = await sb
+        .from('site_content')
+        .upsert({ id: 1, data: data, updated_at: new Date().toISOString() });
+      if (error) {
+        setPortalStatus(target, 'Could not save: ' + error.message, true);
+        return false;
+      }
+      applySiteContent(data);
+      fillPortalForm(currentSiteContent);
+      setPortalStatus(target, 'Saved. The page is updated.', false);
+      showToast('Site details saved.');
+      return true;
+    }
+
+    // Public page load: show saved content for all visitors.
+    async function loadPublicContent() {
+      if (!sb) return;
+      const { data, error } = await sb.from('site_content').select('data').eq('id', 1).maybeSingle();
+      if (!error) applySiteContent(data ? data.data : {});
     }
 
     function formatDate(value) {
@@ -1937,7 +2350,7 @@
           openOwnerModal();
         }
         autoOpenPortal = false;
-        await loadInbox();
+        await Promise.all([loadInbox(), loadSiteContent()]);
         return;
       }
 
@@ -1970,6 +2383,45 @@
     });
 
     document.getElementById('portal-refresh-btn').addEventListener('click', loadInbox);
+    document.getElementById('portal-tab-inbox').addEventListener('click', () => selectPortalTab('inbox'));
+    document.getElementById('portal-tab-edit').addEventListener('click', () => {
+      selectPortalTab('edit');
+      fillPortalForm(currentSiteContent);
+    });
+    portalSaveBtn.addEventListener('click', () => saveSiteContent(null, portalEditStatus));
+
+    portalPhotoInput.addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      portalPhotoInput.value = '';
+      if (!file) return;
+      if (!/^image\/(jpeg|png|webp|gif)$/.test(file.type)) {
+        setPortalStatus(portalPhotoStatus, 'Choose a JPG, PNG, WEBP or GIF image.', true);
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        setPortalStatus(portalPhotoStatus, 'Choose an image smaller than 5 MB.', true);
+        return;
+      }
+      setPortalStatus(portalPhotoStatus, 'Uploading photo...', false);
+      const rawExt = (file.name.split('.').pop() || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+      const ext = rawExt || 'jpg';
+      const path = 'profile/avatar-' + Date.now() + '.' + ext;
+      const { error: uploadError } = await sb.storage.from(SITE_MEDIA_BUCKET).upload(path, file, {
+        cacheControl: '3600',
+        upsert: false,
+        contentType: file.type
+      });
+      if (uploadError) {
+        setPortalStatus(portalPhotoStatus, 'Could not upload photo: ' + uploadError.message, true);
+        return;
+      }
+      const { data: pub } = sb.storage.from(SITE_MEDIA_BUCKET).getPublicUrl(path);
+      const data = collectPortalForm();
+      data.avatarUrl = pub.publicUrl;
+      setPortalStatus(portalPhotoStatus, '', false);
+      const ok = await saveSiteContent(data, portalEditStatus);
+      if (ok) setPortalStatus(portalPhotoStatus, 'Photo uploaded and saved.', false);
+    });
     document.getElementById('portal-close-btn').addEventListener('click', closeOwnerModal);
     document.getElementById('portal-signout-btn').addEventListener('click', async () => {
       await sb.auth.signOut();
@@ -1986,6 +2438,9 @@
     } else {
       setPortalStatus(portalStatus, 'Login is not available right now. Try again later.', true);
     }
+
+    buildPortalForm();
+    if (sb) loadPublicContent();
 
     // =========================================================================
     // 1. Universal Pointer Tracking (Mouse, Touch & Scroll Reactive)
