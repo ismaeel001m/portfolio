@@ -981,6 +981,67 @@
       resize: vertical;
     }
 
+    .portal-field select {
+      width: 100%;
+      padding: 0.55rem 0.7rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+    }
+
+    .portal-extras {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .portal-extra {
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 0.8rem;
+      display: grid;
+      gap: 0.6rem;
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .portal-extra-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.05em;
+      color: var(--accent-strong);
+      text-transform: uppercase;
+    }
+
+    .portal-extra-head button {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      padding: 0.3rem 0.65rem;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .portal-add-extra {
+      justify-self: start;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.05em;
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
+      border: 1px dashed var(--accent-strong);
+      background: transparent;
+      color: var(--accent-strong);
+      cursor: pointer;
+    }
+
     .portal-group-title {
       font-family: var(--font-display);
       font-size: 0.72rem;
@@ -1854,16 +1915,11 @@
 
     // Project Filters
     const filterBtns = document.querySelectorAll('.filter-btn');
-    const projectCards = document.querySelectorAll('.project-card');
     filterBtns.forEach(btn => {
       btn.addEventListener('click', () => {
         filterBtns.forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
-        const filter = btn.dataset.filter;
-        projectCards.forEach(card => {
-          const show = filter === 'all' || card.dataset.status === filter;
-          card.style.display = show ? 'flex' : 'none';
-        });
+        applyProjectFilter();
       });
     });
 
@@ -1979,7 +2035,7 @@
       const projectsHtml = Array.from(document.querySelectorAll('#project-grid .project-card')).map((card) => {
         const titleEl = card.querySelector('.project-meta h3');
         const statusEl = card.querySelector('.status-badge');
-        const descEl = card.querySelector('p[data-edit$="Desc"]');
+        const descEl = card.querySelector('p[data-edit$="Desc"], [data-extra-desc]');
         const title = clean(titleEl ? titleEl.textContent : '');
         if (!title) return '';
         const status = clean(statusEl ? statusEl.textContent : '');
@@ -1999,6 +2055,17 @@
       const hackTexts = [edit('credHackText1'), edit('credHackText2')].filter(Boolean);
       const hackTitle = edit('credHackTitle', 'Hackathons & Achievements');
       const hackHtml = hackTexts.length ? '<h2>' + esc(hackTitle) + '</h2>' + listHtml(hackTexts) : '';
+      const extraCredHtml = (() => {
+        const items = Array.from(document.querySelectorAll('#credentials [data-extra-credential]')).map((card) => {
+          const h = card.querySelector('h3');
+          const title = clean(h ? h.textContent : '');
+          const p = card.querySelector('p');
+          const text = clean(p ? p.textContent : '');
+          if (!title) return '';
+          return '<li><strong>' + esc(title) + '</strong>' + (text ? ': ' + esc(text) : '') + '</li>';
+        }).filter(Boolean);
+        return items.length ? '<h2>More Credentials</h2><ul>' + items.join('') + '</ul>' : '';
+      })();
       const interests = tagNames('#cred-interests-tags');
       const interestsTitle = edit('credInterestsTitle', 'Technical Interests');
       const interestsHtml = interests.length ? '<h2>' + esc(interestsTitle) + '</h2><p>' + esc(interests.join(', ')) + '</p>' : '';
@@ -2036,6 +2103,7 @@
   ${projectsSection}
   ${certsHtml}
   ${hackHtml}
+  ${extraCredHtml}
   ${interestsHtml}
 </body>
 </html>`;
@@ -2332,6 +2400,10 @@
           img.removeAttribute('src');
         }
       });
+
+      // Cards added by the owner in the Owner Portal.
+      renderExtraProjects(c.extraProjects);
+      renderExtraCredentials(c.extraCredentials);
     }
 
     function setTagList(containerId, value) {
@@ -2346,6 +2418,275 @@
         span.textContent = item;
         wrap.appendChild(span);
       }
+    }
+
+    // Extra project and credential cards that the owner adds in the Owner Portal.
+    const EXTRA_META = {
+      projects: { key: 'extraProjects', label: 'Project', folder: 'projects' },
+      credentials: { key: 'extraCredentials', label: 'Credential card', folder: 'credentials' }
+    };
+
+    function parseTagList(value) {
+      return typeof value === 'string' ? value.split(',').map((s) => s.trim()).filter(Boolean) : [];
+    }
+
+    function renderExtraProjects(list) {
+      const grid = document.getElementById('project-grid');
+      if (!grid) return;
+      grid.querySelectorAll('[data-extra-project]').forEach((el) => el.remove());
+      (Array.isArray(list) ? list : []).forEach((item, idx) => {
+        if (!item || typeof item.title !== 'string' || item.title.trim() === '') return;
+        const title = item.title.trim();
+        const inDev = item.status === 'in-dev';
+        const card = document.createElement('article');
+        card.className = 'card project-card';
+        card.dataset.status = inDev ? 'in-dev' : 'completed';
+        card.setAttribute('data-extra-project', String(idx));
+
+        const body = document.createElement('div');
+        const photo = document.createElement('img');
+        photo.className = 'project-photo';
+        photo.alt = title + ' photo';
+        if (isSiteMediaUrl(item.photo)) {
+          photo.src = item.photo.trim();
+        } else {
+          photo.hidden = true;
+        }
+        body.appendChild(photo);
+
+        const meta = document.createElement('div');
+        meta.className = 'project-meta';
+        const h3 = document.createElement('h3');
+        h3.textContent = title;
+        const badge = document.createElement('span');
+        badge.className = 'status-badge';
+        badge.textContent = inDev ? 'In Development' : 'Completed';
+        meta.appendChild(h3);
+        meta.appendChild(badge);
+        body.appendChild(meta);
+
+        if (typeof item.desc === 'string' && item.desc.trim() !== '') {
+          const p = document.createElement('p');
+          p.style.marginTop = '0.5rem';
+          p.setAttribute('data-extra-desc', '');
+          p.textContent = item.desc.trim();
+          body.appendChild(p);
+        }
+
+        const links = document.createElement('div');
+        links.className = 'project-links';
+        if (typeof item.live === 'string' && isSafeHttpUrl(item.live.trim())) {
+          const a = document.createElement('a');
+          a.className = 'btn project-link';
+          a.href = item.live.trim();
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.textContent = 'Live Demo';
+          links.appendChild(a);
+        }
+        if (typeof item.repo === 'string' && isSafeHttpUrl(item.repo.trim())) {
+          const a = document.createElement('a');
+          a.className = 'btn project-link';
+          a.href = item.repo.trim();
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.textContent = 'Source Code';
+          links.appendChild(a);
+        }
+        if (links.children.length) body.appendChild(links);
+        card.appendChild(body);
+
+        const tags = parseTagList(item.tags);
+        if (tags.length) {
+          const tagList = document.createElement('div');
+          tagList.className = 'tag-list';
+          for (const tag of tags) {
+            const span = document.createElement('span');
+            span.className = 'tag';
+            span.textContent = tag;
+            tagList.appendChild(span);
+          }
+          card.appendChild(tagList);
+        }
+        grid.appendChild(card);
+      });
+      updateProjectFilterCounts();
+      applyProjectFilter();
+    }
+
+    function renderExtraCredentials(list) {
+      const cardGrid = document.querySelector('#credentials .card-grid');
+      if (!cardGrid) return;
+      cardGrid.querySelectorAll('[data-extra-credential]').forEach((el) => el.remove());
+      (Array.isArray(list) ? list : []).forEach((item, idx) => {
+        if (!item || typeof item.title !== 'string' || item.title.trim() === '') return;
+        const title = item.title.trim();
+        const card = document.createElement('article');
+        card.className = 'card';
+        card.setAttribute('data-extra-credential', String(idx));
+        if (isSiteMediaUrl(item.photo)) {
+          const img = document.createElement('img');
+          img.className = 'card-photo';
+          img.src = item.photo.trim();
+          img.alt = title + ' photo';
+          card.appendChild(img);
+        }
+        const h3 = document.createElement('h3');
+        h3.textContent = title;
+        card.appendChild(h3);
+        if (typeof item.text === 'string' && item.text.trim() !== '') {
+          const p = document.createElement('p');
+          p.style.whiteSpace = 'pre-line';
+          p.textContent = item.text.trim();
+          card.appendChild(p);
+        }
+        cardGrid.appendChild(card);
+      });
+    }
+
+    function updateProjectFilterCounts() {
+      const cards = Array.from(document.querySelectorAll('#project-grid .project-card'));
+      const counts = { all: cards.length, completed: 0, 'in-dev': 0 };
+      cards.forEach((card) => {
+        const status = card.dataset.status;
+        if (status === 'completed' || status === 'in-dev') counts[status]++;
+      });
+      document.querySelectorAll('.filter-btn').forEach((btn) => {
+        const filter = btn.dataset.filter;
+        if (filter === 'all') btn.textContent = 'All (' + counts.all + ')';
+        else if (filter === 'completed') btn.textContent = 'Completed (' + counts.completed + ')';
+        else if (filter === 'in-dev') btn.textContent = 'In Development (' + counts['in-dev'] + ')';
+      });
+    }
+
+    function applyProjectFilter() {
+      const active = document.querySelector('.filter-btn.active');
+      const filter = active ? active.dataset.filter : 'all';
+      document.querySelectorAll('#project-grid .project-card').forEach((card) => {
+        const show = filter === 'all' || card.dataset.status === filter;
+        card.style.display = show ? 'flex' : 'none';
+      });
+    }
+
+    // Owner Portal form for added project and credential cards.
+    function renderExtras(kind, content) {
+      const meta = EXTRA_META[kind];
+      const box = portalEditForm.querySelector('[data-extras="' + kind + '"]');
+      if (!box || !meta) return;
+      const list = Array.isArray(content[meta.key]) ? content[meta.key] : [];
+      box.innerHTML = '';
+
+      list.forEach((item, idx) => {
+        const saved = item || {};
+        const ref = kind + ':' + idx + ':photo';
+        const wrap = document.createElement('div');
+        wrap.className = 'portal-extra';
+        wrap.dataset.extraKind = kind;
+        wrap.dataset.extraIndex = String(idx);
+
+        const head = document.createElement('div');
+        head.className = 'portal-extra-head';
+        const name = document.createElement('span');
+        name.textContent = meta.label + ' ' + (kind === 'projects' ? 5 + idx : idx + 1);
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.dataset.removeExtra = '';
+        remove.textContent = 'Remove';
+        head.appendChild(name);
+        head.appendChild(remove);
+        wrap.appendChild(head);
+
+        const addField = (labelText, fieldName, opts) => {
+          opts = opts || {};
+          const field = document.createElement('div');
+          field.className = 'portal-field';
+          const label = document.createElement('label');
+          label.htmlFor = 'edit-extra-' + kind + '-' + idx + '-' + fieldName;
+          label.textContent = labelText;
+          let input;
+          if (opts.options) {
+            input = document.createElement('select');
+            for (const pair of opts.options) {
+              const option = document.createElement('option');
+              option.value = pair[0];
+              option.textContent = pair[1];
+              input.appendChild(option);
+            }
+            input.value = typeof saved[fieldName] === 'string' ? saved[fieldName] : opts.options[0][0];
+          } else {
+            input = document.createElement(opts.multiline ? 'textarea' : 'input');
+            if (!opts.multiline) input.type = 'text';
+            input.value = typeof saved[fieldName] === 'string' ? saved[fieldName] : '';
+          }
+          input.id = label.htmlFor;
+          input.dataset.extraField = fieldName;
+          field.appendChild(label);
+          field.appendChild(input);
+          wrap.appendChild(field);
+        };
+
+        const addPhotoField = (labelText, fieldName) => {
+          const field = document.createElement('div');
+          field.className = 'portal-field';
+          const label = document.createElement('label');
+          label.htmlFor = 'edit-extra-' + kind + '-' + idx + '-' + fieldName;
+          label.textContent = labelText;
+          const hidden = document.createElement('input');
+          hidden.type = 'hidden';
+          hidden.dataset.extraField = fieldName;
+          hidden.dataset.extraRef = ref;
+          hidden.value = typeof saved[fieldName] === 'string' ? saved[fieldName] : '';
+          const preview = document.createElement('div');
+          preview.className = 'portal-edit-photo-preview';
+          if (isSiteMediaUrl(hidden.value)) {
+            const img = document.createElement('img');
+            img.src = hidden.value;
+            img.alt = 'Photo preview';
+            preview.appendChild(img);
+          } else {
+            preview.textContent = 'No photo yet';
+          }
+          const input = document.createElement('input');
+          input.type = 'file';
+          input.accept = 'image/jpeg,image/png,image/webp,image/gif';
+          input.id = label.htmlFor;
+          input.dataset.extraPhoto = ref;
+          const status = document.createElement('p');
+          status.className = 'portal-status';
+          status.setAttribute('role', 'status');
+          status.setAttribute('aria-live', 'polite');
+          status.style.margin = '0.4rem 0 0';
+          input.addEventListener('change', (e) => uploadProjectPhoto(kind + '-extra-' + fieldName, e, status, hidden, meta.folder));
+          field.appendChild(label);
+          field.appendChild(preview);
+          field.appendChild(hidden);
+          field.appendChild(input);
+          field.appendChild(status);
+          wrap.appendChild(field);
+        };
+
+        if (kind === 'projects') {
+          addField('Project title (shown on the card)', 'title');
+          addField('Project status', 'status', { options: [['completed', 'Completed'], ['in-dev', 'In Development']] });
+          addField('Project description', 'desc', { multiline: true });
+          addPhotoField('Project photo (only the owner can upload)', 'photo');
+          addField('Live demo link (https://...)', 'live');
+          addField('Source code link (https://...)', 'repo');
+          addField('Tech tags (separate with commas)', 'tags');
+        } else {
+          addField('Card title', 'title');
+          addField('Card text', 'text', { multiline: true });
+          addPhotoField('Card photo (only the owner can upload)', 'photo');
+        }
+        box.appendChild(wrap);
+      });
+
+      const add = document.createElement('button');
+      add.type = 'button';
+      add.className = 'portal-add-extra';
+      add.dataset.addExtra = kind;
+      add.textContent = kind === 'projects' ? '+ Add project' : '+ Add credential card';
+      box.appendChild(add);
     }
 
     function buildPortalForm() {
@@ -2394,6 +2735,12 @@
           wrap.appendChild(input);
           portalEditForm.appendChild(wrap);
         }
+        if (group.title === 'Projects' || group.title === 'Credentials') {
+          const box = document.createElement('div');
+          box.className = 'portal-extras';
+          box.dataset.extras = group.title === 'Projects' ? 'projects' : 'credentials';
+          portalEditForm.appendChild(box);
+        }
       }
     }
 
@@ -2416,6 +2763,8 @@
         }
       });
       fillProjectPhotoPreviews(content);
+      renderExtras('projects', content);
+      renderExtras('credentials', content);
     }
 
     function fillProjectPhotoPreviews(content) {
@@ -2434,7 +2783,7 @@
     }
 
     // Site photos: only the signed-in owner can upload. Storage rules also block other users.
-    async function uploadProjectPhoto(key, event, statusEl) {
+    async function uploadProjectPhoto(key, event, statusEl, targetInput, fileFolder) {
       const input = event.target;
       const file = input.files && input.files[0];
       input.value = '';
@@ -2461,7 +2810,7 @@
       setPortalStatus(statusEl, 'Uploading photo...', false);
       const rawExt = (file.name.split('.').pop() || '').toLowerCase().replace(/[^a-z0-9]/g, '');
       const ext = rawExt || 'jpg';
-      const folder = /^p[1-4]Photo$/.test(key) ? 'projects' : 'credentials';
+      const folder = fileFolder || (/^p[1-4]Photo$/.test(key) ? 'projects' : 'credentials');
       const path = folder + '/' + key + '-' + Date.now() + '.' + ext;
       const { error: uploadError } = await sb.storage.from(SITE_MEDIA_BUCKET).upload(path, file, {
         cacheControl: '3600',
@@ -2473,13 +2822,21 @@
         return;
       }
       const { data: pub } = sb.storage.from(SITE_MEDIA_BUCKET).getPublicUrl(path);
+      if (targetInput) targetInput.value = pub.publicUrl;
       const data = collectPortalForm();
-      data[key] = pub.publicUrl;
+      if (!targetInput) data[key] = pub.publicUrl;
       setPortalStatus(statusEl, '', false);
       const ok = await saveSiteContent(data, portalEditStatus);
       if (ok) {
         fillProjectPhotoPreviews(currentSiteContent);
-        setPortalStatus(statusEl, 'Photo uploaded and saved.', false);
+        if (targetInput) {
+          const fresh = portalEditForm.querySelector('[data-extra-photo="' + targetInput.dataset.extraRef + '"]');
+          const field = fresh ? fresh.closest('.portal-field') : null;
+          const st = field ? field.querySelector('.portal-status') : null;
+          if (st) setPortalStatus(st, 'Photo uploaded and saved.', false);
+        } else {
+          setPortalStatus(statusEl, 'Photo uploaded and saved.', false);
+        }
       }
     }
 
@@ -2491,6 +2848,24 @@
         const isProjectLink = /^p[1-4](Live|Repo)$/.test(key);
         if (value === '' && !isProjectLink) return;
         data[key] = value;
+      });
+      // Added project and credential cards.
+      Object.keys(EXTRA_META).forEach((kind) => {
+        const key = EXTRA_META[kind].key;
+        if (Array.isArray(currentSiteContent[key])) {
+          data[key] = currentSiteContent[key].map((item) => Object.assign({}, item));
+        }
+      });
+      portalEditForm.querySelectorAll('[data-extra-kind]').forEach((card) => {
+        const meta = EXTRA_META[card.dataset.extraKind];
+        if (!meta) return;
+        if (!Array.isArray(data[meta.key])) data[meta.key] = [];
+        const item = {};
+        card.querySelectorAll('[data-extra-field]').forEach((input) => {
+          item[input.dataset.extraField] = input.value.trim();
+        });
+        const idx = Number(card.dataset.extraIndex);
+        if (Number.isInteger(idx) && idx >= 0) data[meta.key][idx] = item;
       });
       return data;
     }
@@ -2657,6 +3032,32 @@
     document.getElementById('portal-tab-edit').addEventListener('click', () => {
       selectPortalTab('edit');
       fillPortalForm(currentSiteContent);
+    });
+    portalEditForm.addEventListener('click', async (e) => {
+      const addBtn = e.target.closest('[data-add-extra]');
+      if (addBtn) {
+        const kind = addBtn.dataset.addExtra;
+        const meta = EXTRA_META[kind];
+        if (!meta) return;
+        const data = collectPortalForm();
+        if (!Array.isArray(data[meta.key])) data[meta.key] = [];
+        data[meta.key].push(kind === 'projects'
+          ? { title: '', status: 'completed', desc: '', photo: '', live: '', repo: '', tags: '' }
+          : { title: '', text: '', photo: '' });
+        await saveSiteContent(data, portalEditStatus);
+        return;
+      }
+      const removeBtn = e.target.closest('[data-remove-extra]');
+      if (removeBtn) {
+        const card = removeBtn.closest('[data-extra-kind]');
+        if (!card) return;
+        const meta = EXTRA_META[card.dataset.extraKind];
+        if (!meta) return;
+        const idx = Number(card.dataset.extraIndex);
+        const data = collectPortalForm();
+        if (Array.isArray(data[meta.key]) && idx >= 0) data[meta.key].splice(idx, 1);
+        await saveSiteContent(data, portalEditStatus);
+      }
     });
     portalSaveBtn.addEventListener('click', () => saveSiteContent(null, portalEditStatus));
 
