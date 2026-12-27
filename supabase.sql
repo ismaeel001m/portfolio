@@ -16,4 +16,4 @@ create policy "owner can read submissions"
   on public.contact_submissions
   for select
   to authenticated
-  using (auth.jwt() ->> 'email' = 'Ismaeel032007@gmail.com');
+  using (lower(auth.jwt() ->> 'email') = 'ismaeel032007@gmail.com');

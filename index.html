@@ -803,6 +803,93 @@
       letter-spacing: 0.08em;
     }
 
+    /* Owner Portal inbox */
+    #owner-modal .modal-card {
+      max-width: 560px;
+    }
+
+    #portal-inbox-view {
+      display: none;
+    }
+
+    #portal-inbox-view.active {
+      display: block;
+    }
+
+    .portal-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .portal-bar span {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      word-break: break-all;
+    }
+
+    .portal-inbox {
+      max-height: 360px;
+      overflow-y: auto;
+      display: grid;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .portal-msg {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .portal-msg-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.3rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .portal-msg-name {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .portal-msg-email {
+      color: var(--accent-strong);
+      text-decoration: none;
+      word-break: break-all;
+    }
+
+    .portal-msg-text {
+      font-size: 0.88rem;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 0.35rem 0 0;
+    }
+
+    .portal-empty {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin: 0.5rem 0 1rem;
+    }
+
+    .portal-status {
+      min-height: 1.2em;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 0.85rem;
+    }
+
     /* Footer */
     footer {
       position: relative;
@@ -1410,18 +1497,36 @@
   <div class="modal-backdrop" id="owner-modal" aria-hidden="true">
     <div class="modal-card">
       <h3>OWNER PORTAL</h3>
-      <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:1.25rem;">
-        Protected admin entry point. Connect your Google OAuth Client ID and Supabase/Firebase backend in production to enable project CRUD and inbox management.
-      </p>
-      <div class="btn-row" style="justify-content:flex-end;">
-        <button id="oauth-demo-btn" class="btn btn-primary" type="button">Sign in with Google</button>
-        <button id="close-modal-btn" class="btn" type="button">Close</button>
+
+      <div id="portal-auth-view">
+        <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:1.25rem;">
+          Sign in with the owner Google account to read contact messages.
+        </p>
+        <p class="portal-status" id="portal-status" role="status" aria-live="polite"></p>
+        <div class="btn-row" style="justify-content:flex-end;">
+          <button id="oauth-demo-btn" class="btn btn-primary" type="button">Sign in with Google</button>
+          <button id="close-modal-btn" class="btn" type="button">Close</button>
+        </div>
+      </div>
+
+      <div id="portal-inbox-view">
+        <div class="portal-bar">
+          <span>Signed in as <strong id="portal-user"></strong></span>
+          <div class="btn-row">
+            <button id="portal-refresh-btn" class="btn" type="button">Refresh</button>
+            <button id="portal-signout-btn" class="btn" type="button">Sign out</button>
+            <button id="portal-close-btn" class="btn" type="button">Close</button>
+          </div>
+        </div>
+        <p class="portal-status" id="portal-inbox-status" role="status" aria-live="polite"></p>
+        <div class="portal-inbox" id="portal-inbox"></div>
       </div>
     </div>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     const SITE_CONFIG = {
       ownerName: 'MOHAMMED ISMAEEL M',
@@ -1705,9 +1810,182 @@
     ownerModal.addEventListener('click', (e) => {
       if (e.target === ownerModal) closeOwnerModal();
     });
-    document.getElementById('oauth-demo-btn').addEventListener('click', () => {
-      showToast('Connect Google OAuth Client ID (see README.md) to enable live login.');
+    // ---- Owner Portal: Supabase Auth (Google) + inbox ----
+    const OWNER_EMAIL = 'Ismaeel032007@gmail.com';
+    const SUPABASE_URL = 'https://qqklwxlafxbnxsoebkbi.supabase.co';
+    // Publishable key. It is safe in the browser; row-level security protects the data.
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_pVwqP_ur7Z2Cw1f42gk49g_VDcMeKlL';
+
+    const sb = window.supabase
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+      : null;
+
+    const portalAuthView = document.getElementById('portal-auth-view');
+    const portalInboxView = document.getElementById('portal-inbox-view');
+    const portalStatus = document.getElementById('portal-status');
+    const portalInboxStatus = document.getElementById('portal-inbox-status');
+    const portalInbox = document.getElementById('portal-inbox');
+    const portalUser = document.getElementById('portal-user');
+
+    function isOwnerEmail(email) {
+      return typeof email === 'string' && email.toLowerCase() === OWNER_EMAIL.toLowerCase();
+    }
+
+    function setPortalStatus(el, text, isError) {
+      el.textContent = text || '';
+      el.style.color = isError ? 'var(--accent-strong)' : 'var(--text-muted)';
+    }
+
+    function showPortalAuthView() {
+      portalInboxView.classList.remove('active');
+      portalAuthView.style.display = 'block';
+      portalInbox.innerHTML = '';
+    }
+
+    function showPortalInboxView(email) {
+      portalAuthView.style.display = 'none';
+      portalInboxView.classList.add('active');
+      portalUser.textContent = email;
+    }
+
+    function formatDate(value) {
+      const d = new Date(value);
+      return isNaN(d.getTime()) ? '' : d.toLocaleString();
+    }
+
+    async function loadInbox() {
+      portalInbox.innerHTML = '';
+      setPortalStatus(portalInboxStatus, 'Loading messages...', false);
+
+      const { data, error } = await sb
+        .from('contact_submissions')
+        .select('id, name, email, message, created_at')
+        .order('created_at', { ascending: false })
+        .limit(100);
+
+      if (error) {
+        setPortalStatus(portalInboxStatus, 'Could not load messages: ' + error.message, true);
+        return;
+      }
+
+      setPortalStatus(portalInboxStatus, '', false);
+
+      if (!data || data.length === 0) {
+        const empty = document.createElement('p');
+        empty.className = 'portal-empty';
+        empty.textContent = 'No messages yet.';
+        portalInbox.appendChild(empty);
+        return;
+      }
+
+      for (const row of data) {
+        const card = document.createElement('article');
+        card.className = 'portal-msg';
+
+        const head = document.createElement('div');
+        head.className = 'portal-msg-head';
+
+        const name = document.createElement('span');
+        name.className = 'portal-msg-name';
+        name.textContent = row.name || '(no name)';
+
+        const meta = document.createElement('span');
+        const mail = document.createElement('a');
+        mail.className = 'portal-msg-email';
+        mail.href = 'mailto:' + encodeURIComponent(row.email || '');
+        mail.textContent = row.email || '(no email)';
+        meta.appendChild(mail);
+        meta.appendChild(document.createTextNode(' \u00b7 ' + formatDate(row.created_at)));
+
+        head.appendChild(name);
+        head.appendChild(meta);
+
+        const text = document.createElement('p');
+        text.className = 'portal-msg-text';
+        text.textContent = row.message || '';
+
+        card.appendChild(head);
+        card.appendChild(text);
+        portalInbox.appendChild(card);
+      }
+    }
+
+    // Open the portal on page load when the URL asks for it.
+    const portalParams = new URLSearchParams(window.location.search);
+    let autoOpenPortal = portalParams.get('owner') === '1' || window.location.hash.includes('access_token');
+    if (autoOpenPortal) {
+      openOwnerModal();
+      if (portalParams.has('owner')) {
+        portalParams.delete('owner');
+        const qs = portalParams.toString();
+        history.replaceState(null, '', window.location.pathname + (qs ? '?' + qs : '') + window.location.hash);
+      }
+    }
+
+    async function handlePortalSession(session) {
+      if (!session || !session.user) {
+        showPortalAuthView();
+        return;
+      }
+
+      const email = session.user.email || '';
+
+      if (isOwnerEmail(email)) {
+        showPortalInboxView(email);
+        setPortalStatus(portalAuthView, '', false);
+        if (autoOpenPortal || ownerModal.classList.contains('open')) {
+          openOwnerModal();
+        }
+        autoOpenPortal = false;
+        await loadInbox();
+        return;
+      }
+
+      await sb.auth.signOut();
+      showPortalAuthView();
+      openOwnerModal();
+      autoOpenPortal = false;
+      setPortalStatus(portalStatus, 'This account is not allowed. Sign in with ' + OWNER_EMAIL + '.', true);
+    }
+
+    document.getElementById('oauth-demo-btn').addEventListener('click', async () => {
+      if (!sb) {
+        setPortalStatus(portalStatus, 'Login is not available right now. Try again later.', true);
+        return;
+      }
+
+      setPortalStatus(portalStatus, 'Opening Google sign-in...', false);
+
+      const { error } = await sb.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: window.location.origin + window.location.pathname + '?owner=1',
+          queryParams: { prompt: 'select_account' }
+        }
+      });
+
+      if (error) {
+        setPortalStatus(portalStatus, 'Could not start Google sign-in: ' + error.message, true);
+      }
     });
+
+    document.getElementById('portal-refresh-btn').addEventListener('click', loadInbox);
+    document.getElementById('portal-close-btn').addEventListener('click', closeOwnerModal);
+    document.getElementById('portal-signout-btn').addEventListener('click', async () => {
+      await sb.auth.signOut();
+      showPortalAuthView();
+      setPortalStatus(portalStatus, 'You are signed out.', false);
+    });
+
+    if (sb) {
+      sb.auth.onAuthStateChange((event, session) => {
+        if (event === 'INITIAL_SESSION' || event === 'SIGNED_IN' || event === 'SIGNED_OUT') {
+          handlePortalSession(session);
+        }
+      });
+    } else {
+      setPortalStatus(portalStatus, 'Login is not available right now. Try again later.', true);
+    }
 
     // =========================================================================
     // 1. Universal Pointer Tracking (Mouse, Touch & Scroll Reactive)
