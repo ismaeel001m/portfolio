@@ -2745,6 +2745,15 @@
           p.textContent = item.text.trim();
           card.appendChild(p);
         }
+        if (typeof item.link === 'string' && isSafeHttpUrl(item.link.trim())) {
+          const a = document.createElement('a');
+          a.className = 'cert-link';
+          a.href = item.link.trim();
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.textContent = 'View certificate';
+          card.appendChild(a);
+        }
         cardGrid.appendChild(card);
       });
     }
@@ -2918,7 +2927,8 @@
           addField('Tech tags (separate with commas)', 'tags');
         } else {
           addField('Card title', 'title');
-          addField('Card text', 'text', { multiline: true });
+          addField('Card description', 'text', { multiline: true });
+          addField('Certificate URL (https://...)', 'link');
           addPhotoField('Card photo (only the owner can upload)', 'photo');
         }
         box.appendChild(wrap);
