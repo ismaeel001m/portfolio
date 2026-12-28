@@ -589,8 +589,23 @@
       font-size: 0.94rem;
     }
 
-    .card p.card-entry {
+    .card-entry {
       margin-top: 0.5rem;
+    }
+
+    .cert-link {
+      display: inline-block;
+      margin-top: 0.15rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.04em;
+      color: var(--accent-strong);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .cert-link[hidden] {
+      display: none;
     }
 
     .tag-list {
@@ -1684,11 +1699,13 @@
           <img class="card-photo" data-card-photo="credMaiyyamPhoto" alt="Maiyyam certificate photo" hidden />
           <h3 data-edit="credMaiyyamTitle">Maiyyam</h3>
           <p><strong data-edit="credMaiyyamText">Data Analyst Course (Completed)</strong></p>
+          <a class="cert-link" data-cert-link="credMaiyyamLink" target="_blank" rel="noopener noreferrer" hidden>View certificate</a>
         </article>
         <article class="card" data-card="great">
           <img class="card-photo" data-card-photo="credGreatPhoto" alt="Great Learning certificate photo" hidden />
           <h3 data-edit="credGreatTitle">Great Learning</h3>
           <p><strong data-edit="credGreatText">Networking Course (Completed)</strong></p>
+          <a class="cert-link" data-cert-link="credGreatLink" target="_blank" rel="noopener noreferrer" hidden>View certificate</a>
         </article>
         <article class="card" data-card="hack">
           <img class="card-photo" data-card-photo="credHackPhoto" alt="Hackathons photo" hidden />
@@ -2065,7 +2082,7 @@
       }).filter(Boolean);
       const projectsSection = projectsHtml.length ? '<h2>Featured Projects</h2><ul>' + projectsHtml.join('') + '</ul>' : '';
 
-      const cardEntryTexts = (sel) => Array.from(document.querySelectorAll('#credentials ' + sel + ' [data-card-entry]')).map((el) => clean(el.textContent)).filter(Boolean);
+      const cardEntryTexts = (sel) => Array.from(document.querySelectorAll('#credentials ' + sel + ' [data-card-entry] p')).map((el) => clean(el.textContent)).filter(Boolean);
       const certs = [
         ...[[edit('credMaiyyamTitle', 'Maiyyam'), edit('credMaiyyamText')].filter(Boolean).join(' — ')]
           .concat(cardEntryTexts('[data-card="maiyyam"]').map((t) => 'Maiyyam — ' + t)),
@@ -2233,9 +2250,11 @@
           { key: 'credMaiyyamPhoto', label: 'Maiyyam card photo (only the owner can upload)', photo: true },
           { key: 'credMaiyyamTitle', label: 'Maiyyam card title' },
           { key: 'credMaiyyamText', label: 'Maiyyam card text' },
+          { key: 'credMaiyyamLink', label: 'Maiyyam card certificate link (https://...)' },
           { key: 'credGreatPhoto', label: 'Great Learning card photo (only the owner can upload)', photo: true },
           { key: 'credGreatTitle', label: 'Great Learning card title' },
           { key: 'credGreatText', label: 'Great Learning card text' },
+          { key: 'credGreatLink', label: 'Great Learning card certificate link (https://...)' },
           { key: 'credCertsNote', label: 'Certifications note (under the section title)' },
           { key: 'credHackPhoto', label: 'Hackathons card photo (only the owner can upload)', photo: true },
           { key: 'credHackTitle', label: 'Hackathons card title' },
@@ -2394,6 +2413,18 @@
         }
       });
 
+      // Certificate links show only when the owner saved a safe http(s) link.
+      document.querySelectorAll('[data-cert-link]').forEach((a) => {
+        const value = c[a.dataset.certLink];
+        if (typeof value === 'string' && isSafeHttpUrl(value.trim())) {
+          a.href = value.trim();
+          a.hidden = false;
+        } else {
+          a.hidden = true;
+          a.removeAttribute('href');
+        }
+      });
+
       // Profile photo
       portalPhotoPreview.innerHTML = '';
       if (typeof c.avatarUrl === 'string' && c.avatarUrl !== '') {
@@ -2462,7 +2493,8 @@
         inputLabel: 'Certification text',
         groupLabel: 'Maiyyam card: extra certifications',
         addLabel: '+ Add Maiyyam certification',
-        bold: true
+        bold: true,
+        hasLink: true
       },
       great: {
         key: 'credGreatEntries',
@@ -2471,7 +2503,8 @@
         inputLabel: 'Certification text',
         groupLabel: 'Great Learning card: extra certifications',
         addLabel: '+ Add Great Learning certification',
-        bold: true
+        bold: true,
+        hasLink: true
       },
       hack: {
         key: 'credHackEntries',
@@ -2480,9 +2513,24 @@
         inputLabel: 'Hackathon text',
         groupLabel: 'Hackathons card: extra entries',
         addLabel: '+ Add hackathon entry',
-        bold: false
+        bold: false,
+        hasLink: false
       }
     };
+
+    // A certification line is either an old plain string or { text, link }.
+    function normalizeCardEntry(raw) {
+      if (typeof raw === 'string') return { text: raw, link: '' };
+      return {
+        text: raw && typeof raw.text === 'string' ? raw.text : '',
+        link: raw && typeof raw.link === 'string' ? raw.link : ''
+      };
+    }
+
+    function cardEntryHasValue(value) {
+      const item = normalizeCardEntry(value);
+      return item.text.trim() !== '' || item.link.trim() !== '';
+    }
 
     function parseTagList(value) {
       return typeof value === 'string' ? value.split(',').map((s) => s.trim()).filter(Boolean) : [];
@@ -2610,19 +2658,32 @@
         if (!card) return;
         card.querySelectorAll('[data-card-entry]').forEach((el) => el.remove());
         const list = Array.isArray(content[meta.key]) ? content[meta.key] : [];
-        list.forEach((text) => {
-          if (typeof text !== 'string' || text.trim() === '') return;
+        list.forEach((raw) => {
+          const item = normalizeCardEntry(raw);
+          const text = item.text.trim();
+          if (text === '') return;
+          const wrap = document.createElement('div');
+          wrap.className = 'card-entry';
+          wrap.setAttribute('data-card-entry', '');
           const p = document.createElement('p');
-          p.className = 'card-entry';
-          p.setAttribute('data-card-entry', '');
           if (meta.bold) {
             const strong = document.createElement('strong');
-            strong.textContent = text.trim();
+            strong.textContent = text;
             p.appendChild(strong);
           } else {
-            p.textContent = text.trim();
+            p.textContent = text;
           }
-          card.appendChild(p);
+          wrap.appendChild(p);
+          if (meta.hasLink && isSafeHttpUrl(item.link.trim())) {
+            const a = document.createElement('a');
+            a.className = 'cert-link';
+            a.href = item.link.trim();
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.textContent = 'View certificate';
+            wrap.appendChild(a);
+          }
+          card.appendChild(wrap);
         });
       });
     }
@@ -2785,7 +2846,8 @@
         groupTitle.textContent = meta.groupLabel;
         box.appendChild(groupTitle);
 
-        list.forEach((text, idx) => {
+        list.forEach((raw, idx) => {
+          const item = normalizeCardEntry(raw);
           const wrap = document.createElement('div');
           wrap.className = 'portal-extra';
           wrap.dataset.entryKind = kind;
@@ -2803,19 +2865,25 @@
           head.appendChild(remove);
           wrap.appendChild(head);
 
-          const field = document.createElement('div');
-          field.className = 'portal-field';
-          const input = document.createElement('input');
-          input.type = 'text';
-          input.id = 'edit-entry-' + kind + '-' + idx;
-          input.dataset.entryInput = '';
-          input.value = typeof text === 'string' ? text : '';
-          const label = document.createElement('label');
-          label.htmlFor = input.id;
-          label.textContent = meta.inputLabel;
-          field.appendChild(label);
-          field.appendChild(input);
-          wrap.appendChild(field);
+          const addTextField = (labelText, fieldName, value) => {
+            const field = document.createElement('div');
+            field.className = 'portal-field';
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.id = 'edit-entry-' + kind + '-' + idx + '-' + fieldName;
+            input.dataset.entryField = fieldName;
+            input.value = value;
+            const label = document.createElement('label');
+            label.htmlFor = input.id;
+            label.textContent = labelText;
+            field.appendChild(label);
+            field.appendChild(input);
+            wrap.appendChild(field);
+          };
+          addTextField(meta.inputLabel, 'text', item.text);
+          if (meta.hasLink) {
+            addTextField('Certificate link (https://..., optional)', 'link', item.link);
+          }
           box.appendChild(wrap);
         });
 
@@ -3018,15 +3086,20 @@
       portalEditForm.querySelectorAll('[data-entry-kind]').forEach((wrap) => {
         const meta = CARD_ENTRY_META[wrap.dataset.entryKind];
         if (!meta) return;
-        const input = wrap.querySelector('[data-entry-input]');
+        const textEl = wrap.querySelector('[data-entry-field="text"]');
         const idx = Number(wrap.dataset.entryIndex);
-        if (!input || !Number.isInteger(idx) || idx < 0) return;
+        if (!textEl || !Number.isInteger(idx) || idx < 0) return;
         if (!entryLists[meta.key]) entryLists[meta.key] = [];
-        entryLists[meta.key][idx] = input.value.trim();
+        if (meta.hasLink) {
+          const linkEl = wrap.querySelector('[data-entry-field="link"]');
+          entryLists[meta.key][idx] = { text: textEl.value.trim(), link: linkEl ? linkEl.value.trim() : '' };
+        } else {
+          entryLists[meta.key][idx] = textEl.value.trim();
+        }
       });
       Object.keys(CARD_ENTRY_META).forEach((kind) => {
         const key = CARD_ENTRY_META[kind].key;
-        if (entryLists[key] && entryLists[key].some((v) => typeof v === 'string' && v !== '')) data[key] = entryLists[key];
+        if (entryLists[key] && entryLists[key].some(cardEntryHasValue)) data[key] = entryLists[key];
         else delete data[key];
       });
       return data;
@@ -3202,7 +3275,7 @@
         if (!meta) return;
         const data = collectPortalForm();
         if (!Array.isArray(data[meta.key])) data[meta.key] = [];
-        data[meta.key].push('');
+        data[meta.key].push(meta.hasLink ? { text: '', link: '' } : '');
         await saveSiteContent(data, portalEditStatus);
         return;
       }
@@ -3215,7 +3288,7 @@
         const idx = Number(wrap.dataset.entryIndex);
         const data = collectPortalForm();
         if (Array.isArray(data[meta.key]) && Number.isInteger(idx) && idx >= 0) data[meta.key].splice(idx, 1);
-        if (Array.isArray(data[meta.key]) && !data[meta.key].some((v) => typeof v === 'string' && v !== '')) delete data[meta.key];
+        if (Array.isArray(data[meta.key]) && !data[meta.key].some(cardEntryHasValue)) delete data[meta.key];
         await saveSiteContent(data, portalEditStatus);
         return;
       }
