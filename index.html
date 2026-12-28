@@ -816,6 +816,62 @@
       transform: translateY(0);
     }
 
+    /* Full screen photo viewer */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 400;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      background: rgba(10, 10, 9, 0.94);
+      backdrop-filter: blur(10px);
+      cursor: zoom-out;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox-img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow);
+      background: var(--bg-elevated);
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background: rgba(20, 20, 18, 0.8);
+      color: var(--text);
+      font-size: 1.6rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .lightbox-close:hover {
+      border-color: var(--accent-strong);
+      color: var(--accent-strong);
+    }
+
+    .profile-avatar img:not([hidden]),
+    .project-photo:not([hidden]),
+    .card-photo:not([hidden]) {
+      cursor: zoom-in;
+    }
+
     /* Hidden Owner Portal Modal */
     .modal-backdrop {
       position: fixed;
@@ -1844,6 +1900,12 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <!-- Photo viewer: tap an uploaded photo to see it in a large window -->
+  <div class="lightbox" id="photo-lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer" aria-hidden="true">
+    <button class="lightbox-close" id="photo-lightbox-close" type="button" aria-label="Close photo viewer">&times;</button>
+    <img class="lightbox-img" id="photo-lightbox-img" alt="" />
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     const SITE_CONFIG = {
@@ -2174,12 +2236,45 @@
         e.preventDefault();
         openOwnerModal();
       }
-      if (e.key === 'Escape') closeOwnerModal();
+      if (e.key === 'Escape') {
+        closeOwnerModal();
+        closePhotoLightbox();
+      }
     });
     if (window.location.hash === '#owner-portal') openOwnerModal();
     document.getElementById('close-modal-btn').addEventListener('click', closeOwnerModal);
     ownerModal.addEventListener('click', (e) => {
       if (e.target === ownerModal) closeOwnerModal();
+    });
+
+    // Photo viewer: tap an uploaded photo to see it in a large window.
+    const photoLightbox = document.getElementById('photo-lightbox');
+    const photoLightboxImg = document.getElementById('photo-lightbox-img');
+    function openPhotoLightbox(img) {
+      const src = img.currentSrc || img.getAttribute('src') || '';
+      if (!src) return;
+      photoLightboxImg.src = src;
+      photoLightboxImg.alt = img.alt || 'Photo';
+      photoLightbox.classList.add('open');
+      photoLightbox.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+    }
+    function closePhotoLightbox() {
+      photoLightbox.classList.remove('open');
+      photoLightbox.setAttribute('aria-hidden', 'true');
+      photoLightboxImg.removeAttribute('src');
+      document.body.style.overflow = '';
+    }
+    document.addEventListener('click', (e) => {
+      const img = e.target.closest('.project-photo, .card-photo, #avatar-img');
+      if (img && !img.hidden && img.getAttribute('src') && !img.closest('#owner-modal')) {
+        e.preventDefault();
+        openPhotoLightbox(img);
+        return;
+      }
+      if (photoLightbox.classList.contains('open') && e.target.closest('#photo-lightbox')) {
+        closePhotoLightbox();
+      }
     });
     // ---- Owner Portal: Supabase Auth (Google), inbox and site editor ----
     const OWNER_EMAIL = 'Ismaeel032007@gmail.com';
