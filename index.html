@@ -589,6 +589,10 @@
       font-size: 0.94rem;
     }
 
+    .card p.card-entry {
+      margin-top: 0.5rem;
+    }
+
     .tag-list {
       display: flex;
       flex-wrap: wrap;
@@ -1676,17 +1680,17 @@
         <p class="section-note" data-edit="credCertsNote">Certificate links to be connected.</p>
       </div>
       <div class="card-grid">
-        <article class="card">
+        <article class="card" data-card="maiyyam">
           <img class="card-photo" data-card-photo="credMaiyyamPhoto" alt="Maiyyam certificate photo" hidden />
           <h3 data-edit="credMaiyyamTitle">Maiyyam</h3>
           <p><strong data-edit="credMaiyyamText">Data Analyst Course (Completed)</strong></p>
         </article>
-        <article class="card">
+        <article class="card" data-card="great">
           <img class="card-photo" data-card-photo="credGreatPhoto" alt="Great Learning certificate photo" hidden />
           <h3 data-edit="credGreatTitle">Great Learning</h3>
           <p><strong data-edit="credGreatText">Networking Course (Completed)</strong></p>
         </article>
-        <article class="card">
+        <article class="card" data-card="hack">
           <img class="card-photo" data-card-photo="credHackPhoto" alt="Hackathons photo" hidden />
           <h3 data-edit="credHackTitle">Hackathons & Achievements</h3>
           <p data-edit="credHackText1">Participated in one college hackathon as a Team Member.</p>
@@ -2061,15 +2065,18 @@
       }).filter(Boolean);
       const projectsSection = projectsHtml.length ? '<h2>Featured Projects</h2><ul>' + projectsHtml.join('') + '</ul>' : '';
 
+      const cardEntryTexts = (sel) => Array.from(document.querySelectorAll('#credentials ' + sel + ' [data-card-entry]')).map((el) => clean(el.textContent)).filter(Boolean);
       const certs = [
-        [edit('credMaiyyamTitle', 'Maiyyam'), edit('credMaiyyamText')],
-        [edit('credGreatTitle', 'Great Learning'), edit('credGreatText')]
-      ].map(([title, text]) => [title, text].filter(Boolean).join(' — ')).filter(Boolean);
+        ...[[edit('credMaiyyamTitle', 'Maiyyam'), edit('credMaiyyamText')].filter(Boolean).join(' — ')]
+          .concat(cardEntryTexts('[data-card="maiyyam"]').map((t) => 'Maiyyam — ' + t)),
+        ...[[edit('credGreatTitle', 'Great Learning'), edit('credGreatText')].filter(Boolean).join(' — ')]
+          .concat(cardEntryTexts('[data-card="great"]').map((t) => 'Great Learning — ' + t))
+      ].filter(Boolean);
       const certsNote = edit('credCertsNote');
       const certsHtml = (certs.length || certsNote)
         ? '<h2>Certifications &amp; Courses</h2>' + listHtml(certs) + (certsNote ? '<p>' + esc(certsNote) + '</p>' : '')
         : '';
-      const hackTexts = [edit('credHackText1'), edit('credHackText2')].filter(Boolean);
+      const hackTexts = [edit('credHackText1'), edit('credHackText2')].concat(cardEntryTexts('[data-card="hack"]')).filter(Boolean);
       const hackTitle = edit('credHackTitle', 'Hackathons & Achievements');
       const hackHtml = hackTexts.length ? '<h2>' + esc(hackTitle) + '</h2>' + listHtml(hackTexts) : '';
       const extraCredHtml = (() => {
@@ -2420,9 +2427,10 @@
         }
       });
 
-      // Cards added by the owner in the Owner Portal.
+      // Cards and card entries added by the owner in the Owner Portal.
       renderExtraProjects(c.extraProjects);
       renderExtraCredentials(c.extraCredentials);
+      renderCardEntries(c);
     }
 
     function setTagList(containerId, value) {
@@ -2443,6 +2451,37 @@
     const EXTRA_META = {
       projects: { key: 'extraProjects', label: 'Project', folder: 'projects' },
       credentials: { key: 'extraCredentials', label: 'Credential card', folder: 'credentials' }
+    };
+
+    // Extra lines the owner adds inside the Maiyyam, Great Learning and Hackathons cards.
+    const CARD_ENTRY_META = {
+      maiyyam: {
+        key: 'credMaiyyamEntries',
+        card: '[data-card="maiyyam"]',
+        label: 'Maiyyam certification',
+        inputLabel: 'Certification text',
+        groupLabel: 'Maiyyam card: extra certifications',
+        addLabel: '+ Add Maiyyam certification',
+        bold: true
+      },
+      great: {
+        key: 'credGreatEntries',
+        card: '[data-card="great"]',
+        label: 'Great Learning certification',
+        inputLabel: 'Certification text',
+        groupLabel: 'Great Learning card: extra certifications',
+        addLabel: '+ Add Great Learning certification',
+        bold: true
+      },
+      hack: {
+        key: 'credHackEntries',
+        card: '[data-card="hack"]',
+        label: 'Hackathon entry',
+        inputLabel: 'Hackathon text',
+        groupLabel: 'Hackathons card: extra entries',
+        addLabel: '+ Add hackathon entry',
+        bold: false
+      }
     };
 
     function parseTagList(value) {
@@ -2560,6 +2599,31 @@
           card.appendChild(p);
         }
         cardGrid.appendChild(card);
+      });
+    }
+
+    // Extra lines inside the Maiyyam, Great Learning and Hackathons cards.
+    function renderCardEntries(content) {
+      Object.keys(CARD_ENTRY_META).forEach((kind) => {
+        const meta = CARD_ENTRY_META[kind];
+        const card = document.querySelector('#credentials ' + meta.card);
+        if (!card) return;
+        card.querySelectorAll('[data-card-entry]').forEach((el) => el.remove());
+        const list = Array.isArray(content[meta.key]) ? content[meta.key] : [];
+        list.forEach((text) => {
+          if (typeof text !== 'string' || text.trim() === '') return;
+          const p = document.createElement('p');
+          p.className = 'card-entry';
+          p.setAttribute('data-card-entry', '');
+          if (meta.bold) {
+            const strong = document.createElement('strong');
+            strong.textContent = text.trim();
+            p.appendChild(strong);
+          } else {
+            p.textContent = text.trim();
+          }
+          card.appendChild(p);
+        });
       });
     }
 
@@ -2708,6 +2772,62 @@
       box.appendChild(add);
     }
 
+    // Owner Portal form for extra lines inside the Maiyyam, Great Learning and Hackathons cards.
+    function renderCardEntriesEditor(content) {
+      const box = portalEditForm.querySelector('[data-card-entries]');
+      if (!box) return;
+      box.innerHTML = '';
+      Object.keys(CARD_ENTRY_META).forEach((kind) => {
+        const meta = CARD_ENTRY_META[kind];
+        const list = Array.isArray(content[meta.key]) ? content[meta.key] : [];
+        const groupTitle = document.createElement('div');
+        groupTitle.className = 'portal-extra-head';
+        groupTitle.textContent = meta.groupLabel;
+        box.appendChild(groupTitle);
+
+        list.forEach((text, idx) => {
+          const wrap = document.createElement('div');
+          wrap.className = 'portal-extra';
+          wrap.dataset.entryKind = kind;
+          wrap.dataset.entryIndex = String(idx);
+
+          const head = document.createElement('div');
+          head.className = 'portal-extra-head';
+          const name = document.createElement('span');
+          name.textContent = meta.label + ' ' + (idx + 1);
+          const remove = document.createElement('button');
+          remove.type = 'button';
+          remove.dataset.removeEntry = '';
+          remove.textContent = 'Remove';
+          head.appendChild(name);
+          head.appendChild(remove);
+          wrap.appendChild(head);
+
+          const field = document.createElement('div');
+          field.className = 'portal-field';
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.id = 'edit-entry-' + kind + '-' + idx;
+          input.dataset.entryInput = '';
+          input.value = typeof text === 'string' ? text : '';
+          const label = document.createElement('label');
+          label.htmlFor = input.id;
+          label.textContent = meta.inputLabel;
+          field.appendChild(label);
+          field.appendChild(input);
+          wrap.appendChild(field);
+          box.appendChild(wrap);
+        });
+
+        const add = document.createElement('button');
+        add.type = 'button';
+        add.className = 'portal-add-extra';
+        add.dataset.addEntry = kind;
+        add.textContent = meta.addLabel;
+        box.appendChild(add);
+      });
+    }
+
     function buildPortalForm() {
       portalEditForm.innerHTML = '';
       for (const group of EDIT_GROUPS) {
@@ -2755,6 +2875,12 @@
           portalEditForm.appendChild(wrap);
         }
         if (group.title === 'Projects' || group.title === 'Credentials') {
+          if (group.title === 'Credentials') {
+            const entriesBox = document.createElement('div');
+            entriesBox.className = 'portal-extras';
+            entriesBox.dataset.cardEntries = '';
+            portalEditForm.appendChild(entriesBox);
+          }
           const box = document.createElement('div');
           box.className = 'portal-extras';
           box.dataset.extras = group.title === 'Projects' ? 'projects' : 'credentials';
@@ -2784,6 +2910,7 @@
       fillProjectPhotoPreviews(content);
       renderExtras('projects', content);
       renderExtras('credentials', content);
+      renderCardEntriesEditor(content);
     }
 
     function fillProjectPhotoPreviews(content) {
@@ -2885,6 +3012,22 @@
         });
         const idx = Number(card.dataset.extraIndex);
         if (Number.isInteger(idx) && idx >= 0) data[meta.key][idx] = item;
+      });
+      // Extra lines inside the Maiyyam, Great Learning and Hackathons cards.
+      const entryLists = {};
+      portalEditForm.querySelectorAll('[data-entry-kind]').forEach((wrap) => {
+        const meta = CARD_ENTRY_META[wrap.dataset.entryKind];
+        if (!meta) return;
+        const input = wrap.querySelector('[data-entry-input]');
+        const idx = Number(wrap.dataset.entryIndex);
+        if (!input || !Number.isInteger(idx) || idx < 0) return;
+        if (!entryLists[meta.key]) entryLists[meta.key] = [];
+        entryLists[meta.key][idx] = input.value.trim();
+      });
+      Object.keys(CARD_ENTRY_META).forEach((kind) => {
+        const key = CARD_ENTRY_META[kind].key;
+        if (entryLists[key]) data[key] = entryLists[key];
+        else delete data[key];
       });
       return data;
     }
@@ -3053,6 +3196,28 @@
       fillPortalForm(currentSiteContent);
     });
     portalEditForm.addEventListener('click', async (e) => {
+      const addEntryBtn = e.target.closest('[data-add-entry]');
+      if (addEntryBtn) {
+        const meta = CARD_ENTRY_META[addEntryBtn.dataset.addEntry];
+        if (!meta) return;
+        const data = collectPortalForm();
+        if (!Array.isArray(data[meta.key])) data[meta.key] = [];
+        data[meta.key].push('');
+        await saveSiteContent(data, portalEditStatus);
+        return;
+      }
+      const removeEntryBtn = e.target.closest('[data-remove-entry]');
+      if (removeEntryBtn) {
+        const wrap = removeEntryBtn.closest('[data-entry-kind]');
+        if (!wrap) return;
+        const meta = CARD_ENTRY_META[wrap.dataset.entryKind];
+        if (!meta) return;
+        const idx = Number(wrap.dataset.entryIndex);
+        const data = collectPortalForm();
+        if (Array.isArray(data[meta.key]) && Number.isInteger(idx) && idx >= 0) data[meta.key].splice(idx, 1);
+        await saveSiteContent(data, portalEditStatus);
+        return;
+      }
       const addBtn = e.target.closest('[data-add-extra]');
       if (addBtn) {
         const kind = addBtn.dataset.addExtra;
