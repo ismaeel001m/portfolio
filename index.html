@@ -3026,7 +3026,7 @@
       });
       Object.keys(CARD_ENTRY_META).forEach((kind) => {
         const key = CARD_ENTRY_META[kind].key;
-        if (entryLists[key]) data[key] = entryLists[key];
+        if (entryLists[key] && entryLists[key].some((v) => typeof v === 'string' && v !== '')) data[key] = entryLists[key];
         else delete data[key];
       });
       return data;
