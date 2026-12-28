@@ -3215,6 +3215,7 @@
         const idx = Number(wrap.dataset.entryIndex);
         const data = collectPortalForm();
         if (Array.isArray(data[meta.key]) && Number.isInteger(idx) && idx >= 0) data[meta.key].splice(idx, 1);
+        if (Array.isArray(data[meta.key]) && !data[meta.key].some((v) => typeof v === 'string' && v !== '')) delete data[meta.key];
         await saveSiteContent(data, portalEditStatus);
         return;
       }
