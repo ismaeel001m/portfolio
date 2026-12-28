@@ -541,6 +541,12 @@
       color: var(--text);
     }
 
+    .section-note {
+      margin-top: 0.6rem;
+      font-size: 0.85rem;
+      color: var(--text-soft);
+    }
+
     /* Glass Cards with Strong Hover Effects */
     .card-grid {
       display: grid;
@@ -1662,14 +1668,18 @@
       <div class="section-header">
         <span class="section-index">04 // CREDENTIALS</span>
         <h2 class="section-title">Certifications, Hackathons & Interests</h2>
+        <p class="section-note" data-edit="credCertsNote">Certificate links to be connected.</p>
       </div>
       <div class="card-grid">
         <article class="card">
-          <img class="card-photo" data-card-photo="credCertPhoto" alt="Certifications photo" hidden />
-          <h3 data-edit="credCertsTitle">Certifications & Courses</h3>
-          <p><strong data-edit="credCert1">Data Analyst Course — Maiyyam (Completed)</strong></p>
-          <p style="margin-top:0.5rem;"><strong data-edit="credCert2">Networking Course — Great Learning (Completed)</strong></p>
-          <p style="margin-top:0.5rem; font-size:0.82rem; color:var(--text-soft);" data-edit="credCertsNote">Certificate links to be connected.</p>
+          <img class="card-photo" data-card-photo="credMaiyyamPhoto" alt="Maiyyam certificate photo" hidden />
+          <h3 data-edit="credMaiyyamTitle">Maiyyam</h3>
+          <p><strong data-edit="credMaiyyamText">Data Analyst Course (Completed)</strong></p>
+        </article>
+        <article class="card">
+          <img class="card-photo" data-card-photo="credGreatPhoto" alt="Great Learning certificate photo" hidden />
+          <h3 data-edit="credGreatTitle">Great Learning</h3>
+          <p><strong data-edit="credGreatText">Networking Course (Completed)</strong></p>
         </article>
         <article class="card">
           <img class="card-photo" data-card-photo="credHackPhoto" alt="Hackathons photo" hidden />
@@ -2046,11 +2056,13 @@
       }).filter(Boolean);
       const projectsSection = projectsHtml.length ? '<h2>Featured Projects</h2><ul>' + projectsHtml.join('') + '</ul>' : '';
 
-      const certs = [edit('credCert1'), edit('credCert2')].filter(Boolean);
+      const certs = [
+        [edit('credMaiyyamTitle', 'Maiyyam'), edit('credMaiyyamText')],
+        [edit('credGreatTitle', 'Great Learning'), edit('credGreatText')]
+      ].map(([title, text]) => [title, text].filter(Boolean).join(' — ')).filter(Boolean);
       const certsNote = edit('credCertsNote');
-      const certsTitle = edit('credCertsTitle', 'Certifications & Courses');
       const certsHtml = (certs.length || certsNote)
-        ? '<h2>' + esc(certsTitle) + '</h2>' + listHtml(certs) + (certsNote ? '<p>' + esc(certsNote) + '</p>' : '')
+        ? '<h2>Certifications &amp; Courses</h2>' + listHtml(certs) + (certsNote ? '<p>' + esc(certsNote) + '</p>' : '')
         : '';
       const hackTexts = [edit('credHackText1'), edit('credHackText2')].filter(Boolean);
       const hackTitle = edit('credHackTitle', 'Hackathons & Achievements');
@@ -2206,11 +2218,13 @@
       {
         title: 'Credentials',
         fields: [
-          { key: 'credCertPhoto', label: 'Certifications card photo (only the owner can upload)', photo: true },
-          { key: 'credCertsTitle', label: 'Certifications card title' },
-          { key: 'credCert1', label: 'Certification 1' },
-          { key: 'credCert2', label: 'Certification 2' },
-          { key: 'credCertsNote', label: 'Certifications note' },
+          { key: 'credMaiyyamPhoto', label: 'Maiyyam card photo (only the owner can upload)', photo: true },
+          { key: 'credMaiyyamTitle', label: 'Maiyyam card title' },
+          { key: 'credMaiyyamText', label: 'Maiyyam card text' },
+          { key: 'credGreatPhoto', label: 'Great Learning card photo (only the owner can upload)', photo: true },
+          { key: 'credGreatTitle', label: 'Great Learning card title' },
+          { key: 'credGreatText', label: 'Great Learning card text' },
+          { key: 'credCertsNote', label: 'Certifications note (under the section title)' },
           { key: 'credHackPhoto', label: 'Hackathons card photo (only the owner can upload)', photo: true },
           { key: 'credHackTitle', label: 'Hackathons card title' },
           { key: 'credHackText1', label: 'Hackathon text 1' },
