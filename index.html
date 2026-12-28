@@ -547,6 +547,11 @@
       color: var(--text-soft);
     }
 
+    /* Credential cards are smaller, so more of them fit in one row. */
+    #credentials .card-grid {
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    }
+
     /* Glass Cards with Strong Hover Effects */
     .card-grid {
       display: grid;
